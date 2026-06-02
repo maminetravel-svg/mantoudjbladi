@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>سياسة الخصوصية - منتوج فلاح بلادي | Politique de Confidentialité</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f5f7f0;
+      color: #1a2e1a;
+      line-height: 1.8;
+    }
+    header {
+      background: linear-gradient(135deg, #1B4332, #2d6a4f);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; margin-bottom: 8px; }
+    header p { font-size: 1rem; opacity: 0.85; }
+    .lang-switch {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      background: #e9f5ec;
+      border-bottom: 2px solid #b7e4c7;
+    }
+    .lang-switch button {
+      padding: 8px 24px;
+      border: 2px solid #1B4332;
+      border-radius: 25px;
+      background: transparent;
+      color: #1B4332;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+    .lang-switch button.active, .lang-switch button:hover {
+      background: #1B4332;
+      color: white;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+    .section {
+      background: white;
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border-right: 4px solid #2d6a4f;
+    }
+    .section h2 {
+      color: #1B4332;
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section h2::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #52b788;
+      border-radius: 50%;
+    }
+    .section p, .section li { color: #374151; font-size: 0.97rem; margin-bottom: 8px; }
+    .section ul { padding-right: 20px; }
+    .section ul li { list-style: disc; }
+    .badge {
+      display: inline-block;
+      background: #d8f3dc;
+      color: #1B4332;
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .contact-box {
+      background: linear-gradient(135deg, #1B4332, #2d6a4f);
+      color: white;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+    }
+    .contact-box a { color: #b7e4c7; text-decoration: none; }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+      font-size: 0.85rem;
+    }
+
+    /* French section */
+    [data-lang="fr"] { direction: ltr; text-align: left; }
+    [data-lang="fr"] .section { border-right: none; border-left: 4px solid #2d6a4f; }
+
+    .lang-content { display: none; }
+    .lang-content.active { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 منتوج فلاح بلادي</h1>
+  <p>سياسة الخصوصية | Politique de Confidentialité</p>
+  <p style="margin-top:8px; font-size:0.85rem; opacity:0.7;">آخر تحديث: جوان 2026 | Dernière mise à jour : Juin 2026</p>
+</header>
+
+<div class="lang-switch">
+  <button class="active" onclick="switchLang('ar')">🇩🇿 العربية</button>
+  <button onclick="switchLang('fr')">🇫🇷 Français</button>
+</div>
+
+<!-- ==================== ARABIC ==================== -->
+<div class="lang-content active" id="lang-ar">
+  <div class="container">
+
+    <div class="section">
+      <span class="badge">مقدمة</span>
+      <h2>مرحباً بكم في منتوج فلاح بلادي</h2>
+      <p>نحن في <strong>منتوج فلاح بلادي</strong> نلتزم بحماية خصوصيتكم وبياناتكم الشخصية. تصف سياسة الخصوصية هذه كيفية جمعنا واستخدامنا وحمايتنا للمعلومات التي تقدمونها عند استخدام تطبيقنا.</p>
+      <p>باستخدام التطبيق، فإنكم توافقون على الشروط المذكورة في هذه السياسة.</p>
+    </div>
+
+    <div class="section">
+      <span class="badge">البيانات التي نجمعها</span>
+      <h2>المعلومات الشخصية</h2>
+      <ul>
+        <li><strong>بيانات التسجيل:</strong> الاسم الكامل، رقم الهاتف، الولاية والبلدية، نوع الحساب (فلاح / مشتري / وكيل)</li>
+        <li><strong>بيانات المنتجات:</strong> نوع المحصول، الكمية، الموقع الجغرافي للأرض الزراعية</li>
+        <li><strong>بيانات التجهيزات والأراضي:</strong> معلومات المعدات الفلاحية والأراضي المعلن عنها</li>
+        <li><strong>بيانات تقنية:</strong> عنوان IP، نوع الجهاز، نظام التشغيل، سجلات الاستخدام</li>
+        <li><strong>الموقع الجغرافي:</strong> لعرض المحاصيل والمنتجات على الخريطة (بإذنكم)</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <span class="badge">استخدام البيانات</span>
+      <h2>كيف نستخدم معلوماتكم</h2>
+      <ul>
+        <li>تشغيل التطبيق وتوفير خدماته (عرض المحاصيل، التواصل بين الفلاحين والمشترين)</li>
+        <li>تحسين تجربة المستخدم وتطوير الميزات</li>
+        <li>إرسال إشعارات متعلقة بطلباتكم ومنتجاتكم</li>
+        <li>ضمان أمان المنصة ومنع الاحتيال</li>
+        <li>تقديم دعم فني عند الحاجة</li>
+        <li>توليد إحصائيات مجهولة الهوية لتحسين الخدمة</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <span class="badge">مشاركة البيانات</span>
+      <h2>مشاركة المعلومات مع أطراف ثالثة</h2>
+      <p>نحن <strong>لا نبيع</strong> بياناتكم الشخصية لأي طرف ثالث. قد نشارك بعض البيانات مع:</p>
+      <ul>
+        <li><strong>Firebase (Google):</strong> لتخزين البيانات والمصادقة وخدمات الإشعارات</li>
+        <li><strong>Google Maps:</strong> لعرض خرائط المحاصيل والمواقع</li>
+        <li><strong>الجهات التقنية:</strong> مزودو الخوادم (VPS) لاستضافة التطبيق فقط</li>
+        <li><strong>السلطات القانونية:</strong> عند الضرورة القانونية أو بأمر قضائي</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <span class="badge">الموقع الجغرافي</span>
+      <h2>استخدام الموقع الجغرافي</h2>
+      <p>يطلب التطبيق إذن الوصول إلى موقعكم الجغرافي للأغراض التالية:</p>
+      <ul>
+        <li>عرض المحاصيل والمنتجات الزراعية القريبة منكم على الخريطة</li>
+        <li>تحديد موقع الأرض الزراعية عند الإعلان عن منتج</li>
+        <li>تسهيل التواصل بين المشترين والفلاحين في نفس المنطقة</li>
+      </ul>
+      <p>يمكنكم في أي وقت إلغاء إذن الموقع من إعدادات جهازكم.</p>
+    </div>
+
+    <div class="section">
+      <span class="badge">تسجيل الدخول بـ Google</span>
+      <h2>المصادقة عبر Google</h2>
+      <p>يتيح التطبيق تسجيل الدخول باستخدام حساب Google. في هذه الحالة، نحصل على:</p>
+      <ul>
+        <li>الاسم الكامل وعنوان البريد الإلكتروني من حسابكم في Google</li>
+        <li>صورة الملف الشخصي (اختيارية)</li>
+      </ul>
+      <p>نحن لا نصل إلى كلمة مروركم أو أي بيانات أخرى من حساب Google.</p>
+    </div>
+
+    <div class="section">
+      <span class="badge">حقوقكم</span>
+      <h2>حقوقكم فيما يخص بياناتكم</h2>
+      <ul>
+        <li><strong>الاطلاع:</strong> يمكنكم طلب الاطلاع على بياناتكم الشخصية المحفوظة</li>
+        <li><strong>التصحيح:</strong> يمكنكم تعديل معلوماتكم من إعدادات الحساب</li>
+        <li><strong>الحذف:</strong> يمكنكم طلب حذف حسابكم وجميع بياناتكم</li>
+        <li><strong>الاعتراض:</strong> يمكنكم الاعتراض على معالجة بياناتكم لأغراض معينة</li>
+        <li><strong>النقل:</strong> يمكنكم طلب نسخة من بياناتكم بصيغة قابلة للقراءة</li>
+      </ul>
+      <p>لممارسة هذه الحقوق، تواصلوا معنا عبر: <strong>contact@mantoudjbladi.dz</strong></p>
+    </div>
+
+    <div class="section">
+      <span class="badge">الأمان</span>
+      <h2>حماية بياناتكم</h2>
+      <p>نتخذ إجراءات أمنية صارمة لحماية بياناتكم:</p>
+      <ul>
+        <li>تشفير البيانات أثناء النقل باستخدام HTTPS/TLS</li>
+        <li>تخزين آمن عبر Firebase مع قواعد أمان صارمة</li>
+        <li>تشفير كلمات المرور باستخدام خوارزميات حديثة</li>
+        <li>مراقبة مستمرة للكشف عن أي نشاط مشبوه</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <span class="badge">الأطفال</span>
+      <h2>خصوصية الأطفال</h2>
+      <p>تطبيقنا مخصص للمستخدمين الذين تبلغ أعمارهم <strong>13 سنة فأكثر</strong>. نحن لا نجمع عمداً بيانات شخصية من الأطفال دون سن 13 سنة. إذا اكتشفنا ذلك، سنحذف البيانات فوراً.</p>
+    </div>
+
+    <div class="section">
+      <span class="badge">التحديثات</span>
+      <h2>تغييرات في سياسة الخصوصية</h2>
+      <p>قد نقوم بتحديث هذه السياسة بشكل دوري. سيتم إشعاركم بأي تغييرات جوهرية عبر:</p>
+      <ul>
+        <li>إشعار داخل التطبيق</li>
+        <li>تحديث تاريخ "آخر تحديث" أعلى هذه الصفحة</li>
+      </ul>
+      <p>استمراركم في استخدام التطبيق بعد التغييرات يُعدّ قبولاً للسياسة المحدّثة.</p>
+    </div>
+
+    <div class="contact-box">
+      <h2 style="color:white; margin-bottom:12px;">📬 تواصلوا معنا</h2>
+      <p>لأي استفسار حول سياسة الخصوصية:</p>
+      <p style="margin-top:10px;"><strong>منتوج فلاح بلادي</strong><br/>
+      البريد الإلكتروني: <a href="mailto:contact@mantoudjbladi.dz">contact@mantoudjbladi.dz</a><br/>
+      الموقع: الجزائر 🇩🇿</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== FRENCH ==================== -->
+<div class="lang-content" id="lang-fr" data-lang="fr">
+  <div class="container" style="direction:ltr; text-align:left;">
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Introduction</span>
+      <h2>Bienvenue sur Mantoudj Fellah Bladi</h2>
+      <p>Chez <strong>Mantoudj Fellah Bladi</strong>, nous nous engageons à protéger votre vie privée et vos données personnelles. Cette politique de confidentialité décrit comment nous collectons, utilisons et protégeons les informations que vous nous fournissez lors de l'utilisation de notre application.</p>
+      <p>En utilisant l'application, vous acceptez les conditions décrites dans cette politique.</p>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Données collectées</span>
+      <h2>Informations personnelles</h2>
+      <ul style="padding-left:20px;">
+        <li><strong>Données d'inscription :</strong> Nom complet, numéro de téléphone, wilaya et commune, type de compte (agriculteur / acheteur / agent)</li>
+        <li><strong>Données produits :</strong> Type de récolte, quantité, localisation géographique des terres agricoles</li>
+        <li><strong>Équipements et terres :</strong> Informations sur les équipements agricoles et terres publiés</li>
+        <li><strong>Données techniques :</strong> Adresse IP, type d'appareil, système d'exploitation, journaux d'utilisation</li>
+        <li><strong>Géolocalisation :</strong> Pour afficher les récoltes sur la carte (avec votre consentement)</li>
+      </ul>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Utilisation</span>
+      <h2>Comment nous utilisons vos informations</h2>
+      <ul style="padding-left:20px;">
+        <li>Faire fonctionner l'application et fournir ses services (affichage des récoltes, mise en relation agriculteurs/acheteurs)</li>
+        <li>Améliorer l'expérience utilisateur et développer de nouvelles fonctionnalités</li>
+        <li>Envoyer des notifications liées à vos commandes et produits</li>
+        <li>Assurer la sécurité de la plateforme et prévenir la fraude</li>
+        <li>Fournir un support technique si nécessaire</li>
+        <li>Générer des statistiques anonymisées pour améliorer le service</li>
+      </ul>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Partage des données</span>
+      <h2>Partage avec des tiers</h2>
+      <p>Nous ne <strong>vendons pas</strong> vos données personnelles à des tiers. Nous pouvons partager certaines données avec :</p>
+      <ul style="padding-left:20px;">
+        <li><strong>Firebase (Google) :</strong> Pour le stockage des données, l'authentification et les notifications</li>
+        <li><strong>Google Maps :</strong> Pour afficher les cartes de récoltes et les localisations</li>
+        <li><strong>Prestataires techniques :</strong> Hébergeurs de serveurs (VPS) uniquement pour l'hébergement</li>
+        <li><strong>Autorités légales :</strong> Si requis par la loi ou une décision judiciaire</li>
+      </ul>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Géolocalisation</span>
+      <h2>Utilisation de la géolocalisation</h2>
+      <p>L'application demande l'autorisation d'accéder à votre position géographique pour :</p>
+      <ul style="padding-left:20px;">
+        <li>Afficher les récoltes et produits agricoles proches de vous sur la carte</li>
+        <li>Localiser la terre agricole lors de la publication d'une annonce</li>
+        <li>Faciliter la mise en relation entre acheteurs et agriculteurs de la même région</li>
+      </ul>
+      <p>Vous pouvez révoquer cette autorisation à tout moment depuis les paramètres de votre appareil.</p>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Connexion Google</span>
+      <h2>Authentification via Google</h2>
+      <p>L'application permet la connexion via un compte Google. Dans ce cas, nous obtenons :</p>
+      <ul style="padding-left:20px;">
+        <li>Le nom complet et l'adresse e-mail de votre compte Google</li>
+        <li>La photo de profil (optionnelle)</li>
+      </ul>
+      <p>Nous n'accédons pas à votre mot de passe ni à d'autres données de votre compte Google.</p>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Vos droits</span>
+      <h2>Vos droits sur vos données</h2>
+      <ul style="padding-left:20px;">
+        <li><strong>Accès :</strong> Vous pouvez demander à consulter vos données personnelles enregistrées</li>
+        <li><strong>Rectification :</strong> Vous pouvez modifier vos informations depuis les paramètres du compte</li>
+        <li><strong>Suppression :</strong> Vous pouvez demander la suppression de votre compte et de toutes vos données</li>
+        <li><strong>Opposition :</strong> Vous pouvez vous opposer au traitement de vos données pour certaines finalités</li>
+        <li><strong>Portabilité :</strong> Vous pouvez demander une copie de vos données dans un format lisible</li>
+      </ul>
+      <p>Pour exercer ces droits, contactez-nous : <strong>contact@mantoudjbladi.dz</strong></p>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Sécurité</span>
+      <h2>Protection de vos données</h2>
+      <p>Nous prenons des mesures de sécurité strictes :</p>
+      <ul style="padding-left:20px;">
+        <li>Chiffrement des données en transit via HTTPS/TLS</li>
+        <li>Stockage sécurisé via Firebase avec des règles de sécurité strictes</li>
+        <li>Chiffrement des mots de passe avec des algorithmes modernes</li>
+        <li>Surveillance continue pour détecter toute activité suspecte</li>
+      </ul>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Mineurs</span>
+      <h2>Confidentialité des mineurs</h2>
+      <p>Notre application est destinée aux utilisateurs âgés de <strong>13 ans et plus</strong>. Nous ne collectons pas intentionnellement de données personnelles d'enfants de moins de 13 ans. Si nous le découvrons, nous supprimerons immédiatement ces données.</p>
+    </div>
+
+    <div class="section" style="border-right:none; border-left:4px solid #2d6a4f;">
+      <span class="badge">Mises à jour</span>
+      <h2>Modifications de la politique de confidentialité</h2>
+      <p>Nous pouvons mettre à jour cette politique périodiquement. Vous serez informé de tout changement important via :</p>
+      <ul style="padding-left:20px;">
+        <li>Une notification dans l'application</li>
+        <li>La mise à jour de la date "Dernière mise à jour" en haut de cette page</li>
+      </ul>
+      <p>Continuer à utiliser l'application après les changements vaut acceptation de la politique mise à jour.</p>
+    </div>
+
+    <div class="contact-box" style="text-align:left;">
+      <h2 style="color:white; margin-bottom:12px;">📬 Contactez-nous</h2>
+      <p>Pour toute question concernant notre politique de confidentialité :</p>
+      <p style="margin-top:10px;"><strong>Mantoudj Fellah Bladi</strong><br/>
+      E-mail : <a href="mailto:contact@mantoudjbladi.dz">contact@mantoudjbladi.dz</a><br/>
+      Pays : Algérie 🇩🇿</p>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 منتوج فلاح بلادي — dz.mantoudj.fellahbladi — جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+  function switchLang(lang) {
+    document.querySelectorAll('.lang-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.lang-switch button').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('lang-' + lang).classList.add('active');
+    event.target.classList.add('active');
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  }
+</script>
+
+</body>
+</html>
