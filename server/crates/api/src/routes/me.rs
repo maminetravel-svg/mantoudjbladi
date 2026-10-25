@@ -32,6 +32,33 @@ pub struct Me {
     pub is_admin: bool,
     pub admin_level: i16,
     pub has_google: bool,
+    #[sqlx(try_from = "serde_json::Value")]
+    pub notification_prefs: NotificationPrefs,
+}
+
+/// Push channels; inbox entries are kept either way.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema)]
+pub struct NotificationPrefs {
+    #[serde(default = "on")]
+    pub requests: bool,
+    #[serde(default = "on")]
+    pub moderation: bool,
+    #[serde(default = "on")]
+    pub general: bool,
+}
+
+fn on() -> bool {
+    true
+}
+
+impl From<serde_json::Value> for NotificationPrefs {
+    fn from(v: serde_json::Value) -> Self {
+        serde_json::from_value(v).unwrap_or(Self {
+            requests: true,
+            moderation: true,
+            general: true,
+        })
+    }
 }
 
 /// `Option<Role>` read from the `user_role` enum as text.
@@ -48,7 +75,7 @@ impl From<Option<String>> for OptRole {
 pub async fn load(db: impl PgExecutor<'_>, id: Uuid) -> ApiResult<Me> {
     Ok(sqlx::query_as(
         "SELECT id, phone, display_name, role::text AS role, wilaya_code, commune_id, locale,
-                is_admin, admin_level, google_sub IS NOT NULL AS has_google
+                is_admin, admin_level, google_sub IS NOT NULL AS has_google, notification_prefs
          FROM users WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -72,6 +99,7 @@ pub struct UpdateMe {
     pub wilaya_code: Option<i16>,
     pub commune_id: Option<i32>,
     pub location: Option<LatLng>,
+    pub notification_prefs: Option<NotificationPrefs>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema)]
@@ -153,7 +181,8 @@ async fn update_me(
             locale = COALESCE($3, locale),
             wilaya_code = COALESCE($4, wilaya_code),
             commune_id = CASE WHEN $4::smallint IS NULL THEN commune_id ELSE $5 END,
-            location = COALESCE(ST_SetSRID(ST_MakePoint($7, $6), 4326)::geography, location)
+            location = COALESCE(ST_SetSRID(ST_MakePoint($7, $6), 4326)::geography, location),
+            notification_prefs = COALESCE($8, notification_prefs)
          WHERE id = $1",
     )
     .bind(user.id)
@@ -163,6 +192,7 @@ async fn update_me(
     .bind(body.commune_id)
     .bind(loc.map(|l| l.lat))
     .bind(loc.map(|l| l.lng))
+    .bind(body.notification_prefs.map(|p| serde_json::json!(p)))
     .execute(&state.db)
     .await?;
     Ok(Json(load(&state.db, user.id).await?))

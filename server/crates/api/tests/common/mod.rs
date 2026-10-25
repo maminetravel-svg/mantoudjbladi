@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use adapters::{ai::FakeAi, google::FakeGoogle, sms::FakeSms};
+use adapters::{ai::FakeAi, google::FakeGoogle, push::FakePush, sms::FakeSms};
 use api::{AppState, Config, auth::Tokens};
 use axum::{
     Router,
@@ -24,6 +24,7 @@ pub struct TestApp {
     pub media_dir: Arc<tempfile::TempDir>,
     /// Records every AI request.
     pub ai: FakeAi,
+    pub push: FakePush,
 }
 
 impl TestApp {
@@ -37,6 +38,7 @@ impl TestApp {
         let sms = FakeSms::default();
         let media_dir = Arc::new(tempfile::tempdir().unwrap());
         let ai = FakeAi::default();
+        let push = FakePush::default();
         let state = AppState {
             db: db.clone(),
             tokens: Tokens::new(&config.jwt_secret),
@@ -50,6 +52,7 @@ impl TestApp {
             image_slots: Arc::new(tokio::sync::Semaphore::new(2)),
             videos: Default::default(),
             ai: Some(Arc::new(ai.clone())),
+            push: Arc::new(push.clone()),
         };
         Self {
             router: api::app(state.clone()),
@@ -58,6 +61,7 @@ impl TestApp {
             state,
             media_dir,
             ai,
+            push,
         }
     }
 

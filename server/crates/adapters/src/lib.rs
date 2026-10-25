@@ -2,4 +2,5 @@
 
 pub mod ai;
 pub mod google;
+pub mod push;
 pub mod sms;

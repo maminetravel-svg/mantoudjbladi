@@ -7,6 +7,7 @@ pub mod extract;
 pub mod facts;
 pub mod notify;
 pub mod openapi;
+pub mod push;
 pub mod routes;
 pub mod state;
 

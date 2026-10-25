@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod ai;
+pub mod app;
 pub mod auth;
 pub mod catalog;
 pub mod farmers;

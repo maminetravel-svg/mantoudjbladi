@@ -19,6 +19,14 @@ pub enum SmsProvider {
 }
 
 #[derive(Clone, Debug)]
+pub enum PushProvider {
+    /// Log instead of sending (dev).
+    Console,
+    /// FCM HTTP v1 with the service account JSON at this path.
+    Fcm { service_account_file: String },
+}
+
+#[derive(Clone, Debug)]
 pub struct Config {
     pub env: AppEnv,
     pub bind_addr: String,
@@ -33,6 +41,7 @@ pub struct Config {
     /// Official channel whose latest videos the app lists.
     pub youtube_channel_id: Option<String>,
     pub ai: AiConfig,
+    pub push: PushProvider,
 }
 
 #[derive(Clone, Debug)]
@@ -172,6 +181,17 @@ impl Config {
                 .ok()
                 .filter(|s| !s.is_empty()),
             ai: ai_from_env()?,
+            push: match std::env::var("PUSH_PROVIDER")
+                .as_deref()
+                .unwrap_or("console")
+            {
+                "console" => PushProvider::Console,
+                "fcm" => PushProvider::Fcm {
+                    service_account_file: std::env::var("FCM_SERVICE_ACCOUNT_FILE")
+                        .context("FCM_SERVICE_ACCOUNT_FILE is not set")?,
+                },
+                other => bail!("PUSH_PROVIDER must be console|fcm, got {other:?}"),
+            },
         })
     }
 
@@ -194,6 +214,7 @@ impl Config {
                 provider: AiProviderConfig::None,
                 daily_quota: 30,
             },
+            push: PushProvider::Console,
         }
     }
 }

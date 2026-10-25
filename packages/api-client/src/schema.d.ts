@@ -123,6 +123,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/admin/releases': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Publish a signed APK. Super-admins only (CI uses a super-admin token). */
+    post: operations['create_release']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/admin/stats': {
     parameters: {
       query?: never
@@ -240,6 +257,40 @@ export interface paths {
      *     `done` `{"input_tokens", "output_tokens", "remaining_today"}`,
      *     `refused` `{}` (the provider declined), or `error` `{"code": "ai_unavailable"}`. */
     post: operations['chat']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/app/apk/latest': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Redirects to the newest signed APK. */
+    get: operations['latest_apk']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/app/version': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Is there a newer app build? */
+    get: operations['app_version']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -456,6 +507,23 @@ export interface paths {
     head?: never
     /** Edit a Farmer profile (the Farmer, or their Agent). */
     patch: operations['update_farmer']
+    trace?: never
+  }
+  '/v1/geo/locate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The commune whose centroid is nearest to a point (reverse lookup for pins). */
+    get: operations['locate']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/v1/geo/wilayas': {
@@ -934,6 +1002,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/stats/public': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Public counters for the website (cached for an hour). */
+    get: operations['public_stats']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/videos': {
     parameters: {
       query?: never
@@ -1200,6 +1285,21 @@ export interface components {
       /** Format: int32 */
       wilaya_code: number
     }
+    Located: {
+      /** Format: int32 */
+      commune_id: number
+      commune_name_ar: string
+      commune_name_fr: string
+      /**
+       * Format: double
+       * @description Distance from the point to the commune centroid.
+       */
+      distance_m: number
+      /** Format: int32 */
+      wilaya_code: number
+      wilaya_name_ar: string
+      wilaya_name_fr: string
+    }
     Mandate: {
       /** Format: uuid */
       agent_id: string
@@ -1234,6 +1334,7 @@ export interface components {
       id: string
       is_admin: boolean
       locale: string
+      notification_prefs: components['schemas']['NotificationPrefs']
       phone: string
       role?: components['schemas']['Role'] | null
       /** Format: int32 */
@@ -1357,6 +1458,12 @@ export interface components {
       read: boolean
       /** @description i18n key, e.g. `request_accepted`. */
       type: string
+    }
+    /** @description Push channels; inbox entries are kept either way. */
+    NotificationPrefs: {
+      general?: boolean
+      moderation?: boolean
+      requests?: boolean
     }
     Onboarding: {
       /** Format: int32 */
@@ -1585,6 +1692,16 @@ export interface components {
       status: number
       title: string
     }
+    PublicStats: {
+      /** Format: int64 */
+      agents: number
+      /** Format: int64 */
+      approved_listings: number
+      /** Format: int64 */
+      farmers: number
+      /** @description Approved Listings per wilaya code, e.g. `{"9": 12}`. */
+      listings_by_wilaya: unknown
+    }
     QueueItem: {
       description: string
       /** Format: uuid */
@@ -1609,6 +1726,17 @@ export interface components {
     Rejection: {
       /** @description Shown to the poster, e.g. "Photos do not show the crop". */
       reason: string
+    }
+    Release: {
+      apk_url: string
+      /** Format: int32 */
+      min_supported_code: number
+      notes_ar: string
+      notes_fr: string
+      sha256: string
+      /** Format: int32 */
+      version_code: number
+      version_name: string
     }
     /** @enum {string} */
     RequestType: 'inspection' | 'pre_order' | 'inquiry'
@@ -1715,6 +1843,7 @@ export interface components {
       /** @description `ar` or `fr`. */
       locale?: string | null
       location?: components['schemas']['LatLng'] | null
+      notification_prefs?: components['schemas']['NotificationPrefs'] | null
       /** Format: int32 */
       wilaya_code?: number | null
     }
@@ -1725,6 +1854,13 @@ export interface components {
       webp: string
       /** Format: int32 */
       width: number
+    }
+    VersionInfo: {
+      latest?: components['schemas']['Release'] | null
+      /** @description The caller's build is older than the latest release. */
+      update_available: boolean
+      /** @description The caller's build is below `min_supported_code`: block the app until updated. */
+      update_required: boolean
     }
     Video: {
       id: string
@@ -1937,6 +2073,60 @@ export interface operations {
       }
     }
   }
+  create_release: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          apk: string
+          /** Format: int32 */
+          min_supported_code: number
+          /** @default  */
+          notes_ar?: string | null
+          /** @default  */
+          notes_fr?: string | null
+          /** Format: int32 */
+          version_code: number
+          version_name: string
+        }
+      }
+    }
+    responses: {
+      /** @description Release stored */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Release']
+        }
+      }
+      /** @description version_code already released */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Missing or invalid fields */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   admin_stats: {
     parameters: {
       query?: never
@@ -2134,6 +2324,67 @@ export interface operations {
       }
       /** @description `ai_disabled` */
       503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  latest_apk: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Redirect to the APK file */
+      302: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description No release yet */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  app_version: {
+    parameters: {
+      query: {
+        /** @description Only `android` for now. */
+        platform: string
+        /** @description The caller's `versionCode`. */
+        code: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Latest release and what the caller should do */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['VersionInfo']
+        }
+      }
+      /** @description Unknown platform */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -2556,6 +2807,47 @@ export interface operations {
       }
       /** @description Not allowed */
       403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  locate: {
+    parameters: {
+      query: {
+        lat: number
+        lng: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Nearest commune */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Located']
+        }
+      }
+      /** @description No commune within 100 km */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Coordinates out of range */
+      422: {
         headers: {
           [name: string]: unknown
         }
@@ -3739,6 +4031,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  public_stats: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Public counters */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PublicStats']
         }
       }
     }

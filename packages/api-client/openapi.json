@@ -283,6 +283,86 @@
         ]
       }
     },
+    "/v1/admin/releases": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Publish a signed APK. Super-admins only (CI uses a super-admin token).",
+        "operationId": "create_release",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["version_code", "version_name", "min_supported_code", "apk"],
+                "properties": {
+                  "apk": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "min_supported_code": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "notes_ar": {
+                    "type": ["string", "null"],
+                    "default": ""
+                  },
+                  "notes_fr": {
+                    "type": ["string", "null"],
+                    "default": ""
+                  },
+                  "version_code": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "version_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Release stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Release"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "version_code already released",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing or invalid fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/admin/stats": {
       "get": {
         "tags": ["admin"],
@@ -623,6 +703,80 @@
             "bearer": []
           }
         ]
+      }
+    },
+    "/v1/app/apk/latest": {
+      "get": {
+        "tags": ["app"],
+        "summary": "Redirects to the newest signed APK.",
+        "operationId": "latest_apk",
+        "responses": {
+          "302": {
+            "description": "Redirect to the APK file"
+          },
+          "404": {
+            "description": "No release yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/app/version": {
+      "get": {
+        "tags": ["app"],
+        "summary": "Is there a newer app build?",
+        "operationId": "app_version",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "description": "Only `android` for now.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "description": "The caller's `versionCode`.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest release and what the caller should do",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unknown platform",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
       }
     },
     "/v1/auth/google": {
@@ -1153,6 +1307,66 @@
             "bearer": []
           }
         ]
+      }
+    },
+    "/v1/geo/locate": {
+      "get": {
+        "tags": ["geo"],
+        "summary": "The commune whose centroid is nearest to a point (reverse lookup for pins).",
+        "operationId": "locate",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nearest commune",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Located"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No commune within 100 km",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Coordinates out of range",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
       }
     },
     "/v1/geo/wilayas": {
@@ -2980,6 +3194,26 @@
         ]
       }
     },
+    "/v1/stats/public": {
+      "get": {
+        "tags": ["app"],
+        "summary": "Public counters for the website (cached for an hour).",
+        "operationId": "public_stats",
+        "responses": {
+          "200": {
+            "description": "Public counters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicStats"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
     "/v1/videos": {
       "get": {
         "tags": ["media"],
@@ -3705,6 +3939,45 @@
           }
         }
       },
+      "Located": {
+        "type": "object",
+        "required": [
+          "wilaya_code",
+          "wilaya_name_ar",
+          "wilaya_name_fr",
+          "commune_id",
+          "commune_name_ar",
+          "commune_name_fr",
+          "distance_m"
+        ],
+        "properties": {
+          "commune_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "commune_name_ar": {
+            "type": "string"
+          },
+          "commune_name_fr": {
+            "type": "string"
+          },
+          "distance_m": {
+            "type": "number",
+            "format": "double",
+            "description": "Distance from the point to the commune centroid."
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wilaya_name_ar": {
+            "type": "string"
+          },
+          "wilaya_name_fr": {
+            "type": "string"
+          }
+        }
+      },
       "Mandate": {
         "type": "object",
         "required": ["id", "farmer_id", "farmer_name", "agent_id", "status", "requested_at"],
@@ -3757,7 +4030,15 @@
       },
       "Me": {
         "type": "object",
-        "required": ["id", "phone", "locale", "is_admin", "admin_level", "has_google"],
+        "required": [
+          "id",
+          "phone",
+          "locale",
+          "is_admin",
+          "admin_level",
+          "has_google",
+          "notification_prefs"
+        ],
         "properties": {
           "admin_level": {
             "type": "integer",
@@ -3782,6 +4063,9 @@
           },
           "locale": {
             "type": "string"
+          },
+          "notification_prefs": {
+            "$ref": "#/components/schemas/NotificationPrefs"
           },
           "phone": {
             "type": "string"
@@ -4072,6 +4356,21 @@
           "type": {
             "type": "string",
             "description": "i18n key, e.g. `request_accepted`."
+          }
+        }
+      },
+      "NotificationPrefs": {
+        "type": "object",
+        "description": "Push channels; inbox entries are kept either way.",
+        "properties": {
+          "general": {
+            "type": "boolean"
+          },
+          "moderation": {
+            "type": "boolean"
+          },
+          "requests": {
+            "type": "boolean"
           }
         }
       },
@@ -4708,6 +5007,27 @@
           }
         }
       },
+      "PublicStats": {
+        "type": "object",
+        "required": ["listings_by_wilaya", "approved_listings", "farmers", "agents"],
+        "properties": {
+          "agents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "approved_listings": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "farmers": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "listings_by_wilaya": {
+            "description": "Approved Listings per wilaya code, e.g. `{\"9\": 12}`."
+          }
+        }
+      },
       "QueueItem": {
         "type": "object",
         "required": [
@@ -4779,6 +5099,43 @@
           "reason": {
             "type": "string",
             "description": "Shown to the poster, e.g. \"Photos do not show the crop\"."
+          }
+        }
+      },
+      "Release": {
+        "type": "object",
+        "required": [
+          "version_code",
+          "version_name",
+          "min_supported_code",
+          "sha256",
+          "notes_ar",
+          "notes_fr",
+          "apk_url"
+        ],
+        "properties": {
+          "apk_url": {
+            "type": "string"
+          },
+          "min_supported_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notes_ar": {
+            "type": "string"
+          },
+          "notes_fr": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "version_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version_name": {
+            "type": "string"
           }
         }
       },
@@ -5081,6 +5438,16 @@
               }
             ]
           },
+          "notification_prefs": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationPrefs"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "wilaya_code": {
             "type": ["integer", "null"],
             "format": "int32"
@@ -5106,6 +5473,31 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0
+          }
+        }
+      },
+      "VersionInfo": {
+        "type": "object",
+        "required": ["update_available", "update_required"],
+        "properties": {
+          "latest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Release",
+                "description": "`null` when no release exists yet."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "update_available": {
+            "type": "boolean",
+            "description": "The caller's build is older than the latest release."
+          },
+          "update_required": {
+            "type": "boolean",
+            "description": "The caller's build is below `min_supported_code`: block the app until updated."
           }
         }
       },

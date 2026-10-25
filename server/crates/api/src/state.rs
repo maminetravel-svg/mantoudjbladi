@@ -1,8 +1,11 @@
 use std::sync::Arc;
 
+use anyhow::Context;
+
 use adapters::{
     ai::{AiProvider, ClaudeProvider, GeminiProvider, OpenAiCompatProvider},
     google::{GoogleJwksVerifier, GoogleVerifier},
+    push::{ConsolePush, FcmPush, PushSender},
     sms::{ConsoleSms, HttpGatewaySms, SmsSender},
 };
 use media::{LocalDiskStore, MediaStore};
@@ -12,7 +15,7 @@ use tokio::sync::Semaphore;
 use crate::{
     Config,
     auth::Tokens,
-    config::{AiProviderConfig, SmsProvider},
+    config::{AiProviderConfig, PushProvider, SmsProvider},
 };
 
 #[derive(Clone)]
@@ -28,6 +31,7 @@ pub struct AppState {
     pub videos: crate::routes::videos::Cache,
     /// `None` when the assistant is switched off.
     pub ai: Option<Arc<dyn AiProvider>>,
+    pub push: Arc<dyn PushSender>,
 }
 
 impl AppState {
@@ -42,6 +46,16 @@ impl AppState {
         let google = Arc::new(GoogleJwksVerifier::new(config.google_client_ids.clone()));
         let media = media_store(&config)?;
         let config_ai = config.ai.provider.clone();
+        let push: Arc<dyn PushSender> = match &config.push {
+            PushProvider::Console => Arc::new(ConsolePush),
+            PushProvider::Fcm {
+                service_account_file,
+            } => {
+                let json = std::fs::read_to_string(service_account_file)
+                    .with_context(|| format!("reading {service_account_file}"))?;
+                Arc::new(FcmPush::new(serde_json::from_str(&json)?)?)
+            }
+        };
         Ok(Self {
             db,
             tokens: Tokens::new(&config.jwt_secret),
@@ -52,6 +66,7 @@ impl AppState {
             image_slots: Arc::new(Semaphore::new(cpu_slots())),
             videos: Default::default(),
             ai: ai_provider(&config_ai),
+            push,
         })
     }
 }

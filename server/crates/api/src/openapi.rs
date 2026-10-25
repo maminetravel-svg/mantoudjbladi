@@ -55,12 +55,14 @@ pub fn router(rate_limited: bool) -> OpenApiRouter<AppState> {
         .merge(routes::inbox::router())
         .merge(routes::videos::router())
         .merge(routes::ai::router())
+        .merge(routes::app::router())
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             Duration::from_secs(15),
         ))
         // Uploads set their own, longer timeout.
-        .merge(routes::media::router());
+        .merge(routes::media::router())
+        .merge(routes::app::upload_router());
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/v1", v1)
 }
 

@@ -18,6 +18,7 @@ pub mod kind {
     pub const REQUEST_CANCELLED: &str = "request_cancelled";
     pub const REQUEST_COMPLETED: &str = "request_completed";
     pub const REVIEW_RECEIVED: &str = "review_received";
+    pub const APP_UPDATE_AVAILABLE: &str = "app_update_available";
 }
 
 pub async fn send(
