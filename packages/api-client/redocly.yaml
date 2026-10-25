@@ -3,3 +3,5 @@ extends:
 rules:
   # Public list endpoints have no client errors to document.
   operation-4xx-response: off
+  # utoipa inlines generic Page<T>, leaving the item schemas registered but unreferenced.
+  no-unused-components: off

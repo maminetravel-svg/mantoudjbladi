@@ -15,10 +15,12 @@ struct World {
 
 async fn world(db: &PgPool) -> World {
     seed_geo(db).await;
-    sqlx::query("INSERT INTO crop_types (id, key, name_ar, name_fr) VALUES (1, 'tomato', 'طماطم', 'Tomate')")
-        .execute(db)
-        .await
-        .unwrap();
+    sqlx::query(
+        "INSERT INTO crop_types (key, name_ar, name_fr) VALUES ('tomato', 'طماطم', 'Tomate')",
+    )
+    .execute(db)
+    .await
+    .unwrap();
     let app = TestApp::new(db.clone());
     let farmer = app.onboarded("0660000001", "farmer").await;
     let buyer = app.onboarded("0770000001", "buyer").await;

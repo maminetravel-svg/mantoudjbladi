@@ -15,8 +15,8 @@ struct World {
 async fn world(db: &PgPool) -> World {
     seed_geo(db).await;
     for sql in [
-        "INSERT INTO crop_types (id, key, name_ar, name_fr) VALUES (1, 'tomato', 'طماطم', 'Tomate'), (2, 'potato', 'بطاطا', 'Pomme de terre')",
-        "INSERT INTO equipment_types (id, key, name_ar, name_fr) VALUES (1, 'tractors', 'جرارات', 'Tracteurs')",
+        "INSERT INTO crop_types (key, name_ar, name_fr) VALUES ('tomato', 'طماطم', 'Tomate'), ('potato', 'بطاطا', 'Pomme de terre')",
+        "INSERT INTO equipment_types (key, name_ar, name_fr) VALUES ('tractors', 'جرارات', 'Tracteurs')",
     ] {
         sqlx::query(sql).execute(db).await.unwrap();
     }

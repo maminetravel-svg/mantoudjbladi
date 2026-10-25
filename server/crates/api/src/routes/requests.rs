@@ -35,10 +35,10 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(create_inquiry))
         .routes(routes!(incoming))
         .routes(routes!(outgoing))
-        .routes(routes!(accept))
-        .routes(routes!(reject))
-        .routes(routes!(complete))
-        .routes(routes!(cancel))
+        .routes(routes!(accept_request))
+        .routes(routes!(reject_request))
+        .routes(routes!(complete_request))
+        .routes(routes!(cancel_request))
         .routes(routes!(create_review, list_reviews))
 }
 
@@ -548,25 +548,25 @@ macro_rules! transition_handler {
 }
 
 transition_handler!(
-    accept,
+    accept_request,
     RequestAction::Accept,
     "/requests/{type}/{id}/accept",
     "The Listing side accepts; both sides then see each other's phone."
 );
 transition_handler!(
-    reject,
+    reject_request,
     RequestAction::Reject,
     "/requests/{type}/{id}/reject",
     "The Listing side rejects."
 );
 transition_handler!(
-    complete,
+    complete_request,
     RequestAction::Complete,
     "/requests/{type}/{id}/complete",
     "The Listing side marks an accepted request done; both sides may then review."
 );
 transition_handler!(
-    cancel,
+    cancel_request,
     RequestAction::Cancel,
     "/requests/{type}/{id}/cancel",
     "The sender withdraws a pending or accepted request."

@@ -15,6 +15,542 @@
     }
   ],
   "paths": {
+    "/v1/admin/agents/{id}/verify": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Mark an Agent as verified (badge shown to Farmers).",
+        "operationId": "verify_agent",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Verified"
+          },
+          "404": {
+            "description": "No such Agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/catalog/crop-types": {
+      "put": {
+        "tags": ["admin"],
+        "summary": "Create or update a crop type (set `active: false` to hide it).",
+        "operationId": "upsert_crop_type",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/catalog/equipment-types": {
+      "put": {
+        "tags": ["admin"],
+        "summary": "Create or update an equipment type.",
+        "operationId": "upsert_equipment_type",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/knowledge/{id}/verify": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Admin: publish a submitted tip.",
+        "operationId": "verify_knowledge",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Verified"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/listings/{id}/approve": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Approve a pending Listing; it becomes visible and its managers are notified.",
+        "operationId": "approve_listing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Approved"
+          },
+          "409": {
+            "description": "`not_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/listings/{id}/reject": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Reject a pending Listing with a reason the poster sees.",
+        "operationId": "reject_listing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rejection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Rejected"
+          },
+          "409": {
+            "description": "`not_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/queue": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "Pending Listings, oldest first.",
+        "operationId": "moderation_queue",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Only this kind: `crop`, `land` or `equipment`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending listings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_QueueItem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Admins only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/stats": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "Dashboard numbers.",
+        "operationId": "admin_stats",
+        "responses": {
+          "200": {
+            "description": "Stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/users": {
+      "get": {
+        "tags": ["admin"],
+        "summary": "Search users, newest first.",
+        "operationId": "list_users",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Name or phone fragment.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "blocked",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminUserRow"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/block": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Block a user: signs them out and denies every write.",
+        "operationId": "block_user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Blocked"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/unblock": {
+      "post": {
+        "tags": ["admin"],
+        "summary": "Unblock a user.",
+        "operationId": "unblock_user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unblocked"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/me/farmers": {
+      "get": {
+        "tags": ["farmers"],
+        "summary": "Farmers the signed-in Agent manages, newest first.",
+        "operationId": "my_farmers",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Farmers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_FarmerProfile"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/nearby": {
+      "get": {
+        "tags": ["farmers"],
+        "summary": "Agents near a position (by distance), or in a wilaya. Farmers use this\nto choose who to send a Mandate request to.",
+        "operationId": "nearby_agents",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "description": "Search radius, 1..=300 km (default 50).",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "wilaya_code",
+            "in": "query",
+            "description": "Used when no position is given.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Agents, nearest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentCard"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Need lat+lng or wilaya_code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/auth/google": {
       "post": {
         "tags": ["auth"],
@@ -275,6 +811,276 @@
         "security": [{}]
       }
     },
+    "/v1/catalog/crop-types": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Active crop types, in display order.",
+        "operationId": "crop_types",
+        "responses": {
+          "200": {
+            "description": "Crop types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItem"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/catalog/equipment-types": {
+      "get": {
+        "tags": ["catalog"],
+        "summary": "Active equipment types, in display order.",
+        "operationId": "equipment_types",
+        "responses": {
+          "200": {
+            "description": "Equipment types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogItem"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/devices": {
+      "post": {
+        "tags": ["notifications"],
+        "summary": "Register (or refresh) this device's push token. A token moves to the\nlatest user who registers it.",
+        "operationId": "register_device",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDevice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/devices/{id}": {
+      "delete": {
+        "tags": ["notifications"],
+        "summary": "Stop pushes to a device (e.g. on logout).",
+        "operationId": "remove_device",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/farmers": {
+      "post": {
+        "tags": ["farmers"],
+        "summary": "An Agent registers a Farmer who has no login. The Agent gets an active\nMandate for them. If the Farmer later signs up with the same phone, the\nprofile becomes theirs.",
+        "operationId": "create_farmer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewFarmer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Already created with this client_ref",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmerProfile"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmerProfile"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only Agents can register Farmers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/farmers/{id}": {
+      "get": {
+        "tags": ["farmers"],
+        "summary": "A Farmer profile. The phone is visible only to those who manage it.",
+        "operationId": "get_farmer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Farmer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmerProfile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["farmers"],
+        "summary": "Edit a Farmer profile (the Farmer, or their Agent).",
+        "operationId": "update_farmer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFarmer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmerProfile"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/geo/wilayas": {
       "get": {
         "tags": ["geo"],
@@ -351,6 +1157,1033 @@
           }
         },
         "security": [{}]
+      }
+    },
+    "/v1/knowledge": {
+      "get": {
+        "tags": ["knowledge"],
+        "summary": "Verified local farming knowledge, newest first.",
+        "operationId": "list_knowledge",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Free-text search.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_KnowledgePost"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      },
+      "post": {
+        "tags": ["knowledge"],
+        "summary": "Share a tip; it appears once an Admin verifies it.",
+        "operationId": "create_knowledge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewKnowledge"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Submitted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgePost"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/listings": {
+      "get": {
+        "tags": ["listings"],
+        "summary": "Search approved Listings.",
+        "operationId": "search_listings",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Kind"
+            }
+          },
+          {
+            "name": "intent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Intent"
+            }
+          },
+          {
+            "name": "wilaya_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "commune_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "crop_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "equipment_type_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "deal_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DealType"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CropStage"
+            }
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "description": "In DZD centimes.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "radius_km",
+            "in": "query",
+            "description": "With `lat`/`lng`: only within this radius (1..=500 km).",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Free text, Arabic or French; accents and small typos are tolerated.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "`recent` (default, paginated with `cursor`), `nearest` (needs lat/lng), `price_asc`, `price_desc`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["recent", "nearest", "price_asc", "price_desc"]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching listings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ListingSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid filters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      },
+      "post": {
+        "tags": ["listings"],
+        "summary": "Post a Listing. It is `pending` until an Admin approves it.",
+        "operationId": "create_listing",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewListing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Already created with this client_ref",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created (pending approval)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed to post for this Farmer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/listings/map": {
+      "get": {
+        "tags": ["listings"],
+        "summary": "Approved Listings with a position inside a bounding box, as GeoJSON points\nfor map clustering (at most 2000).",
+        "operationId": "map_listings",
+        "parameters": [
+          {
+            "name": "bbox",
+            "in": "query",
+            "description": "`min_lng,min_lat,max_lng,max_lat`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Kind"
+            }
+          },
+          {
+            "name": "intent",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Intent"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GeoJSON FeatureCollection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid bbox",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/listings/mine": {
+      "get": {
+        "tags": ["listings"],
+        "summary": "Listings the signed-in user posted or manages (any status), newest first.",
+        "operationId": "my_listings",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "My listings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ListingSummary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/listings/{id}": {
+      "get": {
+        "tags": ["listings"],
+        "summary": "One Listing. Unapproved ones are visible only to their managers and Admins.",
+        "operationId": "get_listing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listing, with an ETag for If-Match",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["listings"],
+        "summary": "Archive a Listing (hidden everywhere; open requests on it are cancelled).",
+        "operationId": "archive_listing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Archived"
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["listings"],
+        "summary": "Edit a Listing. Changing what buyers see (title, description, videos,\ndetails) sends it back for approval. Send `If-Match` with the ETag from\nthe last read to avoid overwriting someone else's change (412 if stale).",
+        "operationId": "update_listing",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "ETag from the last read",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateListing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Listing"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "`listing_changed`: reload and retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/listings/{id}/inquiries": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "\"I'm interested\": on Land and Equipment Offers, and on any Wanted Listing.",
+        "operationId": "create_inquiry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInquiry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_already_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`use_pre_order_or_inspection` for Crop Offers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_pending_requests`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/listings/{id}/inspection-requests": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "Ask to visit a Crop in the field.",
+        "operationId": "create_inspection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewInspection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_already_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`crop_offers_only` or invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_pending_requests`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/listings/{id}/pre-orders": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "Offer to buy a quantity of a Crop at a price per kg.",
+        "operationId": "create_pre_order",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPreOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_already_pending`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`crop_offers_only` or invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_pending_requests`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mandates": {
+      "post": {
+        "tags": ["mandates"],
+        "summary": "A Farmer asks an Agent to represent them.",
+        "operationId": "request_mandate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMandate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mandate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such Agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`mandate_already_active` or `mandate_already_requested`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mandates/me": {
+      "get": {
+        "tags": ["mandates"],
+        "summary": "Mandates where the signed-in user is the Farmer or the Agent, newest first.",
+        "operationId": "my_mandates",
+        "responses": {
+          "200": {
+            "description": "Mandates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Mandate"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mandates/{id}/accept": {
+      "post": {
+        "tags": ["mandates"],
+        "summary": "The Agent accepts a Mandate request.",
+        "operationId": "accept_mandate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mandate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`mandate_already_active` or `mandate_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mandates/{id}/decline": {
+      "post": {
+        "tags": ["mandates"],
+        "summary": "The Agent declines a Mandate request.",
+        "operationId": "decline_mandate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Declined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mandate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`mandate_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mandates/{id}/end": {
+      "post": {
+        "tags": ["mandates"],
+        "summary": "The Farmer or Agent ends a Mandate (or the Farmer withdraws a request).\nListings stay with the Farmer; the Agent loses access.",
+        "operationId": "end_mandate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ended",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mandate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`mandate_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/v1/me": {
@@ -453,10 +2286,695 @@
           }
         ]
       }
+    },
+    "/v1/notifications": {
+      "get": {
+        "tags": ["notifications"],
+        "summary": "The signed-in user's notifications, newest first.",
+        "operationId": "list_notifications",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notifications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Notification"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/notifications/read": {
+      "post": {
+        "tags": ["notifications"],
+        "summary": "Mark notifications read.",
+        "operationId": "mark_read",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkRead"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/notifications/unread-count": {
+      "get": {
+        "tags": ["notifications"],
+        "summary": "Badge count.",
+        "operationId": "unread_count",
+        "responses": {
+          "200": {
+            "description": "Unread count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCount"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/requests/incoming": {
+      "get": {
+        "tags": ["requests"],
+        "summary": "Requests on Listings the signed-in user manages, newest first.",
+        "operationId": "incoming",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by status, e.g. `pending`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incoming requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RequestView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/requests/outgoing": {
+      "get": {
+        "tags": ["requests"],
+        "summary": "Requests the signed-in user sent, newest first.",
+        "operationId": "outgoing",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by status, e.g. `pending`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Outgoing requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_RequestView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/requests/{type}/{id}/accept": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "The Listing side accepts; both sides then see each other's phone.",
+        "operationId": "accept_request",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RequestType"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not yours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/requests/{type}/{id}/cancel": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "The sender withdraws a pending or accepted request.",
+        "operationId": "cancel_request",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RequestType"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not yours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/requests/{type}/{id}/complete": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "The Listing side marks an accepted request done; both sides may then review.",
+        "operationId": "complete_request",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RequestType"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not yours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/requests/{type}/{id}/reject": {
+      "post": {
+        "tags": ["requests"],
+        "summary": "The Listing side rejects.",
+        "operationId": "reject_request",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RequestType"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found or not yours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`request_invalid_transition`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/reviews": {
+      "get": {
+        "tags": ["requests"],
+        "summary": "Reviews about a user or a Farmer, newest first.",
+        "operationId": "list_reviews",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "farmer_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reviews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Review"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Give exactly one of user_id or farmer_id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      },
+      "post": {
+        "tags": ["requests"],
+        "summary": "Review the other side of a completed request. The sender reviews the\nFarmer (or the poster when there is no Farmer); the Listing side reviews\nthe sender.",
+        "operationId": "create_review",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Posted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`already_reviewed` or `request_not_completed`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminUserRow": {
+        "type": "object",
+        "required": ["id", "phone", "is_blocked", "admin_level", "created_at"],
+        "properties": {
+          "admin_level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "display_name": {
+            "type": ["string", "null"]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_blocked": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": ["string", "null"]
+          },
+          "verified": {
+            "type": ["boolean", "null"],
+            "description": "For Agents."
+          },
+          "wilaya_code": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          }
+        }
+      },
+      "AgentCard": {
+        "type": "object",
+        "required": ["id", "verified", "farmers_count", "rating_count"],
+        "properties": {
+          "bio": {
+            "type": ["string", "null"]
+          },
+          "display_name": {
+            "type": ["string", "null"]
+          },
+          "distance_km": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "Absent when searching by wilaya."
+          },
+          "farmers_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating_avg": {
+            "type": ["number", "null"],
+            "format": "double"
+          },
+          "rating_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "wilaya_code": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          }
+        }
+      },
+      "CatalogEntry": {
+        "type": "object",
+        "required": ["key", "name_ar", "name_fr"],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "emoji": {
+            "type": ["string", "null"]
+          },
+          "key": {
+            "type": "string",
+            "description": "Stable identifier, e.g. `tomato`. Upserts by key."
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "name_fr": {
+            "type": "string"
+          },
+          "sort": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CatalogItem": {
+        "type": "object",
+        "required": ["id", "key", "name_ar", "name_fr"],
+        "properties": {
+          "emoji": {
+            "type": ["string", "null"]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "name_fr": {
+            "type": "string"
+          }
+        }
+      },
       "Commune": {
         "type": "object",
         "required": ["id", "name_ar", "name_fr"],
@@ -470,6 +2988,220 @@
           },
           "name_fr": {
             "type": "string"
+          }
+        }
+      },
+      "Condition": {
+        "type": "string",
+        "enum": ["new", "used_good", "used_fair", "needs_repair"]
+      },
+      "Contact": {
+        "type": "object",
+        "required": ["phone_e164", "call_url", "whatsapp_url"],
+        "properties": {
+          "call_url": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "phone_e164": {
+            "type": "string"
+          },
+          "whatsapp_url": {
+            "type": "string"
+          }
+        }
+      },
+      "CropDetails": {
+        "type": "object",
+        "required": ["crop_type_id"],
+        "properties": {
+          "crop_type_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimated_quantity_kg": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "expected_harvest": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "market_target": {
+            "type": ["string", "null"]
+          },
+          "planting_date": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CropStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CropStage": {
+        "type": "string",
+        "enum": ["seeds", "growth", "flowering", "ready", "harvested"]
+      },
+      "DealType": {
+        "type": "string",
+        "enum": ["sale", "rent", "partnership"]
+      },
+      "Details": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CropDetails"
+              },
+              {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["crop"]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandDetails"
+              },
+              {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["land"]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentDetails"
+              },
+              {
+                "type": "object",
+                "required": ["kind"],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": ["equipment"]
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "description": "Per-kind fields, tagged by `kind`."
+      },
+      "Device": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "EquipmentDetails": {
+        "type": "object",
+        "required": ["equipment_type_id", "deal_type"],
+        "properties": {
+          "condition": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deal_type": {
+            "$ref": "#/components/schemas/DealType",
+            "description": "`sale` or `rent`."
+          },
+          "equipment_type_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "year": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          }
+        }
+      },
+      "FarmerProfile": {
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "wilaya_code",
+          "trust_score",
+          "deals_completed",
+          "has_login"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Agent holding the active Mandate."
+          },
+          "agent_name": {
+            "type": ["string", "null"]
+          },
+          "bio": {
+            "type": ["string", "null"]
+          },
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "deals_completed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "has_login": {
+            "type": "boolean",
+            "description": "Whether the Farmer has their own login."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phone": {
+            "type": ["string", "null"],
+            "description": "Only shown to the Farmer and the Agents who manage them."
+          },
+          "trust_score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -518,6 +3250,71 @@
           }
         }
       },
+      "Intent": {
+        "type": "string",
+        "enum": ["offer", "wanted"]
+      },
+      "Kind": {
+        "type": "string",
+        "enum": ["crop", "land", "equipment"]
+      },
+      "KnowledgePost": {
+        "type": "object",
+        "required": ["id", "topic", "content", "verified", "created_at"],
+        "properties": {
+          "author_name": {
+            "type": ["string", "null"]
+          },
+          "content": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LandDetails": {
+        "type": "object",
+        "required": ["deal_type"],
+        "properties": {
+          "area_m2": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "deal_type": {
+            "$ref": "#/components/schemas/DealType"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "has_documents": {
+            "type": "boolean"
+          },
+          "soil": {
+            "type": ["string", "null"]
+          },
+          "water_source": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "LatLng": {
         "type": "object",
         "required": ["lat", "lng"],
@@ -529,6 +3326,199 @@
           "lng": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "Listing": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ListingSummary"
+          },
+          {
+            "type": "object",
+            "required": ["description", "youtube_video_ids", "details", "owner", "can_manage"],
+            "properties": {
+              "can_manage": {
+                "type": "boolean",
+                "description": "Whether the signed-in user may edit it and answer its requests."
+              },
+              "description": {
+                "type": "string"
+              },
+              "details": {
+                "$ref": "#/components/schemas/Details"
+              },
+              "farmer": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PersonCard",
+                    "description": "The Farmer, for Crop Offers."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "location": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LatLng"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "owner": {
+                "$ref": "#/components/schemas/PersonCard",
+                "description": "Who posted it. Phone numbers are shared only once a request is accepted."
+              },
+              "rejection_reason": {
+                "type": ["string", "null"]
+              },
+              "youtube_video_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ListingSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "intent",
+          "title",
+          "wilaya_code",
+          "negotiable",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "crop_type_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "deal_type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DealType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distance_km": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "Present when searching near a position."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "intent": {
+            "$ref": "#/components/schemas/Intent"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "negotiable": {
+            "type": "boolean"
+          },
+          "price": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Price"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CropStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`pending`, `approved`, `rejected` or `archived`."
+          },
+          "title": {
+            "type": "string"
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Mandate": {
+        "type": "object",
+        "required": ["id", "farmer_id", "farmer_name", "agent_id", "status", "requested_at"],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent_name": {
+            "type": ["string", "null"]
+          },
+          "commission_pct": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "For information only; no money moves through the app."
+          },
+          "farmer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "farmer_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "example": "requested"
+          }
+        }
+      },
+      "MarkRead": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Mark these as read; omit to mark everything read."
           }
         }
       },
@@ -576,6 +3566,237 @@
           "wilaya_code": {
             "type": ["integer", "null"],
             "format": "int32"
+          }
+        }
+      },
+      "NewDevice": {
+        "type": "object",
+        "required": ["fcm_token", "platform"],
+        "properties": {
+          "app_version": {
+            "type": ["string", "null"]
+          },
+          "fcm_token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "description": "`android` or `ios`."
+          }
+        }
+      },
+      "NewFarmer": {
+        "type": "object",
+        "required": ["display_name", "wilaya_code"],
+        "properties": {
+          "bio": {
+            "type": ["string", "null"]
+          },
+          "client_ref": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Client-generated UUID; retrying with the same value returns the same Farmer."
+          },
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "type": ["string", "null"]
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NewInquiry": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "NewInspection": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": ["string", "null"]
+          },
+          "proposed_date": {
+            "type": ["string", "null"],
+            "format": "date"
+          }
+        }
+      },
+      "NewKnowledge": {
+        "type": "object",
+        "required": ["topic", "content"],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      },
+      "NewListing": {
+        "type": "object",
+        "required": ["intent", "title", "wilaya_code", "details"],
+        "properties": {
+          "client_ref": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "Client-generated UUID; retrying with the same value returns the same Listing."
+          },
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "description": {
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/Details"
+          },
+          "farmer_id": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "For Crop Offers: the Farmer the crop belongs to. Defaults to the\nsigned-in Farmer's own profile."
+          },
+          "intent": {
+            "$ref": "#/components/schemas/Intent"
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "negotiable": {
+            "type": "boolean"
+          },
+          "price": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Price"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "youtube_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Links to videos on the channel; up to 5."
+          }
+        }
+      },
+      "NewMandate": {
+        "type": "object",
+        "required": ["agent_id"],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "commission_pct": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "0..=50, optional."
+          }
+        }
+      },
+      "NewPreOrder": {
+        "type": "object",
+        "required": ["quantity_kg", "price_per_kg_centimes"],
+        "properties": {
+          "note": {
+            "type": ["string", "null"]
+          },
+          "price_per_kg_centimes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offered price in DZD centimes per kg."
+          },
+          "quantity_kg": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NewReview": {
+        "type": "object",
+        "required": ["request_type", "request_id", "rating"],
+        "properties": {
+          "comment": {
+            "type": ["string", "null"]
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1..=5"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_type": {
+            "$ref": "#/components/schemas/RequestType"
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "required": ["id", "type", "payload", "read", "created_at"],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payload": {
+            "type": "object",
+            "description": "Parameters for the message and the link target (ids)."
+          },
+          "read": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "description": "i18n key, e.g. `request_accepted`."
           }
         }
       },
@@ -643,6 +3864,536 @@
           }
         }
       },
+      "Page_AdminUserRow": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "phone", "is_blocked", "admin_level", "created_at"],
+              "properties": {
+                "admin_level": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "display_name": {
+                  "type": ["string", "null"]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_blocked": {
+                  "type": "boolean"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": ["string", "null"]
+                },
+                "verified": {
+                  "type": ["boolean", "null"],
+                  "description": "For Agents."
+                },
+                "wilaya_code": {
+                  "type": ["integer", "null"],
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_FarmerProfile": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "display_name",
+                "wilaya_code",
+                "trust_score",
+                "deals_completed",
+                "has_login"
+              ],
+              "properties": {
+                "agent_id": {
+                  "type": ["string", "null"],
+                  "format": "uuid",
+                  "description": "Agent holding the active Mandate."
+                },
+                "agent_name": {
+                  "type": ["string", "null"]
+                },
+                "bio": {
+                  "type": ["string", "null"]
+                },
+                "commune_id": {
+                  "type": ["integer", "null"],
+                  "format": "int32"
+                },
+                "deals_completed": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "display_name": {
+                  "type": "string"
+                },
+                "has_login": {
+                  "type": "boolean",
+                  "description": "Whether the Farmer has their own login."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "phone": {
+                  "type": ["string", "null"],
+                  "description": "Only shown to the Farmer and the Agents who manage them."
+                },
+                "trust_score": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "wilaya_code": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_KnowledgePost": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "topic", "content", "verified", "created_at"],
+              "properties": {
+                "author_name": {
+                  "type": ["string", "null"]
+                },
+                "content": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "topic": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_ListingSummary": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "intent",
+                "title",
+                "wilaya_code",
+                "negotiable",
+                "status",
+                "created_at"
+              ],
+              "properties": {
+                "commune_id": {
+                  "type": ["integer", "null"],
+                  "format": "int32"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "crop_type_id": {
+                  "type": ["integer", "null"],
+                  "format": "int32"
+                },
+                "deal_type": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DealType"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "distance_km": {
+                  "type": ["number", "null"],
+                  "format": "double",
+                  "description": "Present when searching near a position."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "intent": {
+                  "$ref": "#/components/schemas/Intent"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/Kind"
+                },
+                "negotiable": {
+                  "type": "boolean"
+                },
+                "price": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Price"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "stage": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CropStage"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "description": "`pending`, `approved`, `rejected` or `archived`."
+                },
+                "title": {
+                  "type": "string"
+                },
+                "wilaya_code": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_Notification": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "payload", "read", "created_at"],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "payload": {
+                  "type": "object",
+                  "description": "Parameters for the message and the link target (ids)."
+                },
+                "read": {
+                  "type": "boolean"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "i18n key, e.g. `request_accepted`."
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_QueueItem": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "intent",
+                "title",
+                "description",
+                "wilaya_code",
+                "owner_user_id",
+                "youtube_video_ids",
+                "updated_at"
+              ],
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "intent": {
+                  "type": "string",
+                  "description": "`offer` or `wanted`."
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "`crop`, `land` or `equipment`."
+                },
+                "owner_name": {
+                  "type": ["string", "null"]
+                },
+                "owner_user_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "wilaya_code": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "youtube_video_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_RequestView": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "type",
+                "listing_id",
+                "listing_title",
+                "status",
+                "from_user_id",
+                "created_at",
+                "reviewed"
+              ],
+              "properties": {
+                "contact": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Contact",
+                      "description": "The other side's phone, shown once the request is accepted."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "from_name": {
+                  "type": ["string", "null"]
+                },
+                "from_user_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "listing_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "listing_title": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": ["string", "null"]
+                },
+                "price_per_kg_centimes": {
+                  "type": ["integer", "null"],
+                  "format": "int64"
+                },
+                "proposed_date": {
+                  "type": ["string", "null"],
+                  "format": "date"
+                },
+                "quantity_kg": {
+                  "type": ["integer", "null"],
+                  "format": "int32"
+                },
+                "reviewed": {
+                  "type": "boolean",
+                  "description": "Whether the signed-in user has already reviewed this (completed) request."
+                },
+                "status": {
+                  "type": "string",
+                  "description": "`pending`, `accepted`, `rejected`, `completed` or `cancelled`."
+                },
+                "type": {
+                  "$ref": "#/components/schemas/RequestType"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "Page_Review": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "author_id", "rating", "created_at"],
+              "properties": {
+                "author_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "author_name": {
+                  "type": ["string", "null"]
+                },
+                "comment": {
+                  "type": ["string", "null"]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "rating": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "next_cursor": {
+            "type": ["string", "null"],
+            "description": "Pass as `cursor` to fetch the next page; absent on the last page."
+          }
+        }
+      },
+      "PersonCard": {
+        "type": "object",
+        "required": ["id", "rating_count"],
+        "properties": {
+          "display_name": {
+            "type": ["string", "null"]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating_avg": {
+            "type": ["number", "null"],
+            "format": "double"
+          },
+          "rating_count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Price": {
+        "type": "object",
+        "required": ["dzd_centimes", "unit"],
+        "properties": {
+          "dzd_centimes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer DZD centimes (100 = 1 DZD)."
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PriceUnit"
+          }
+        }
+      },
+      "PriceUnit": {
+        "type": "string",
+        "enum": ["per_kg", "total", "per_month", "per_day", "per_hectare"]
+      },
       "Problem": {
         "type": "object",
         "required": ["code", "title", "status"],
@@ -671,12 +4422,183 @@
           }
         }
       },
+      "QueueItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "intent",
+          "title",
+          "description",
+          "wilaya_code",
+          "owner_user_id",
+          "youtube_video_ids",
+          "updated_at"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "intent": {
+            "type": "string",
+            "description": "`offer` or `wanted`."
+          },
+          "kind": {
+            "type": "string",
+            "description": "`crop`, `land` or `equipment`."
+          },
+          "owner_name": {
+            "type": ["string", "null"]
+          },
+          "owner_user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "youtube_video_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "RefreshRequest": {
         "type": "object",
         "required": ["refresh_token"],
         "properties": {
           "refresh_token": {
             "type": "string"
+          }
+        }
+      },
+      "Rejection": {
+        "type": "object",
+        "required": ["reason"],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Shown to the poster, e.g. \"Photos do not show the crop\"."
+          }
+        }
+      },
+      "RequestType": {
+        "type": "string",
+        "enum": ["inspection", "pre_order", "inquiry"]
+      },
+      "RequestView": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "listing_id",
+          "listing_title",
+          "status",
+          "from_user_id",
+          "created_at",
+          "reviewed"
+        ],
+        "properties": {
+          "contact": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Contact",
+                "description": "The other side's phone, shown once the request is accepted."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from_name": {
+            "type": ["string", "null"]
+          },
+          "from_user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listing_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listing_title": {
+            "type": "string"
+          },
+          "note": {
+            "type": ["string", "null"]
+          },
+          "price_per_kg_centimes": {
+            "type": ["integer", "null"],
+            "format": "int64"
+          },
+          "proposed_date": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "quantity_kg": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "description": "Whether the signed-in user has already reviewed this (completed) request."
+          },
+          "status": {
+            "type": "string",
+            "description": "`pending`, `accepted`, `rejected`, `completed` or `cancelled`."
+          },
+          "type": {
+            "$ref": "#/components/schemas/RequestType"
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "required": ["id", "author_id", "rating", "created_at"],
+        "properties": {
+          "author_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author_name": {
+            "type": ["string", "null"]
+          },
+          "comment": {
+            "type": ["string", "null"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -706,6 +4628,138 @@
           },
           "user": {
             "$ref": "#/components/schemas/Me"
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": [
+          "users_by_role",
+          "listings",
+          "pending_queue",
+          "approved_by_wilaya",
+          "signups_last_30_days",
+          "requests_by_status"
+        ],
+        "properties": {
+          "approved_by_wilaya": {
+            "description": "Approved Listings per wilaya code."
+          },
+          "listings": {
+            "description": "Listings by kind and status, e.g. `{\"crop\": {\"approved\": 3}}`."
+          },
+          "pending_queue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "requests_by_status": {},
+          "signups_last_30_days": {
+            "description": "Sign-ups per day for the last 30 days, `[{\"day\": \"2026-10-01\", \"count\": 4}]`."
+          },
+          "users_by_role": {
+            "description": "Users by role (`none` = onboarding not finished)."
+          }
+        }
+      },
+      "UnreadCount": {
+        "type": "object",
+        "required": ["unread"],
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "UpdateFarmer": {
+        "type": "object",
+        "properties": {
+          "bio": {
+            "type": ["string", "null"]
+          },
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "display_name": {
+            "type": ["string", "null"]
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "type": ["string", "null"]
+          },
+          "wilaya_code": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          }
+        }
+      },
+      "UpdateListing": {
+        "type": "object",
+        "properties": {
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "details": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Details",
+                "description": "Replaces all per-kind fields; `kind` must match the Listing."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "negotiable": {
+            "type": ["boolean", "null"]
+          },
+          "price": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Price",
+                "description": "Send `null` to remove the price."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": ["string", "null"]
+          },
+          "wilaya_code": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "youtube_urls": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

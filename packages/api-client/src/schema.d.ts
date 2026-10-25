@@ -4,6 +4,228 @@
  */
 
 export interface paths {
+  '/v1/admin/agents/{id}/verify': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark an Agent as verified (badge shown to Farmers). */
+    post: operations['verify_agent']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/catalog/crop-types': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Create or update a crop type (set `active: false` to hide it). */
+    put: operations['upsert_crop_type']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/catalog/equipment-types': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /** Create or update an equipment type. */
+    put: operations['upsert_equipment_type']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/knowledge/{id}/verify': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Admin: publish a submitted tip. */
+    post: operations['verify_knowledge']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/listings/{id}/approve': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Approve a pending Listing; it becomes visible and its managers are notified. */
+    post: operations['approve_listing']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/listings/{id}/reject': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Reject a pending Listing with a reason the poster sees. */
+    post: operations['reject_listing']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/queue': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Pending Listings, oldest first. */
+    get: operations['moderation_queue']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/stats': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Dashboard numbers. */
+    get: operations['admin_stats']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/users': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Search users, newest first. */
+    get: operations['list_users']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/users/{id}/block': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Block a user: signs them out and denies every write. */
+    post: operations['block_user']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/admin/users/{id}/unblock': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Unblock a user. */
+    post: operations['unblock_user']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/agents/me/farmers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Farmers the signed-in Agent manages, newest first. */
+    get: operations['my_farmers']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/agents/nearby': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Agents near a position (by distance), or in a wilaya. Farmers use this
+     *     to choose who to send a Mandate request to. */
+    get: operations['nearby_agents']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/auth/google': {
     parameters: {
       query?: never
@@ -110,6 +332,112 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/catalog/crop-types': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Active crop types, in display order. */
+    get: operations['crop_types']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/catalog/equipment-types': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Active equipment types, in display order. */
+    get: operations['equipment_types']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/devices': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Register (or refresh) this device's push token. A token moves to the
+     *     latest user who registers it. */
+    post: operations['register_device']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/devices/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Stop pushes to a device (e.g. on logout). */
+    delete: operations['remove_device']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/farmers': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** An Agent registers a Farmer who has no login. The Agent gets an active
+     *     Mandate for them. If the Farmer later signs up with the same phone, the
+     *     profile becomes theirs. */
+    post: operations['create_farmer']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/farmers/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** A Farmer profile. The phone is visible only to those who manage it. */
+    get: operations['get_farmer']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    /** Edit a Farmer profile (the Farmer, or their Agent). */
+    patch: operations['update_farmer']
+    trace?: never
+  }
   '/v1/geo/wilayas': {
     parameters: {
       query?: never
@@ -144,6 +472,235 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/knowledge': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Verified local farming knowledge, newest first. */
+    get: operations['list_knowledge']
+    put?: never
+    /** Share a tip; it appears once an Admin verifies it. */
+    post: operations['create_knowledge']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/listings': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Search approved Listings. */
+    get: operations['search_listings']
+    put?: never
+    /** Post a Listing. It is `pending` until an Admin approves it. */
+    post: operations['create_listing']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/listings/map': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Approved Listings with a position inside a bounding box, as GeoJSON points
+     *     for map clustering (at most 2000). */
+    get: operations['map_listings']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/listings/mine': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Listings the signed-in user posted or manages (any status), newest first. */
+    get: operations['my_listings']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/listings/{id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One Listing. Unapproved ones are visible only to their managers and Admins. */
+    get: operations['get_listing']
+    put?: never
+    post?: never
+    /** Archive a Listing (hidden everywhere; open requests on it are cancelled). */
+    delete: operations['archive_listing']
+    options?: never
+    head?: never
+    /** Edit a Listing. Changing what buyers see (title, description, videos,
+     *     details) sends it back for approval. Send `If-Match` with the ETag from
+     *     the last read to avoid overwriting someone else's change (412 if stale). */
+    patch: operations['update_listing']
+    trace?: never
+  }
+  '/v1/listings/{id}/inquiries': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** "I'm interested": on Land and Equipment Offers, and on any Wanted Listing. */
+    post: operations['create_inquiry']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/listings/{id}/inspection-requests': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Ask to visit a Crop in the field. */
+    post: operations['create_inspection']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/listings/{id}/pre-orders': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Offer to buy a quantity of a Crop at a price per kg. */
+    post: operations['create_pre_order']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/mandates': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** A Farmer asks an Agent to represent them. */
+    post: operations['request_mandate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/mandates/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Mandates where the signed-in user is the Farmer or the Agent, newest first. */
+    get: operations['my_mandates']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/mandates/{id}/accept': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The Agent accepts a Mandate request. */
+    post: operations['accept_mandate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/mandates/{id}/decline': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The Agent declines a Mandate request. */
+    post: operations['decline_mandate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/mandates/{id}/end': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The Farmer or Agent ends a Mandate (or the Farmer withdraws a request).
+     *     Listings stay with the Farmer; the Agent loses access. */
+    post: operations['end_mandate']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/me': {
     parameters: {
       query?: never
@@ -165,15 +722,317 @@ export interface paths {
     patch: operations['update_me']
     trace?: never
   }
+  '/v1/notifications': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The signed-in user's notifications, newest first. */
+    get: operations['list_notifications']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/notifications/read': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Mark notifications read. */
+    post: operations['mark_read']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/notifications/unread-count': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Badge count. */
+    get: operations['unread_count']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/requests/incoming': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Requests on Listings the signed-in user manages, newest first. */
+    get: operations['incoming']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/requests/outgoing': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Requests the signed-in user sent, newest first. */
+    get: operations['outgoing']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/requests/{type}/{id}/accept': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The Listing side accepts; both sides then see each other's phone. */
+    post: operations['accept_request']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/requests/{type}/{id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The sender withdraws a pending or accepted request. */
+    post: operations['cancel_request']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/requests/{type}/{id}/complete': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The Listing side marks an accepted request done; both sides may then review. */
+    post: operations['complete_request']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/requests/{type}/{id}/reject': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** The Listing side rejects. */
+    post: operations['reject_request']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/reviews': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Reviews about a user or a Farmer, newest first. */
+    get: operations['list_reviews']
+    put?: never
+    /** Review the other side of a completed request. The sender reviews the
+     *     Farmer (or the poster when there is no Farmer); the Listing side reviews
+     *     the sender. */
+    post: operations['create_review']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    AdminUserRow: {
+      /** Format: int32 */
+      admin_level: number
+      /** Format: date-time */
+      created_at: string
+      display_name?: string | null
+      /** Format: uuid */
+      id: string
+      is_blocked: boolean
+      phone: string
+      role?: string | null
+      /** @description For Agents. */
+      verified?: boolean | null
+      /** Format: int32 */
+      wilaya_code?: number | null
+    }
+    AgentCard: {
+      bio?: string | null
+      display_name?: string | null
+      /**
+       * Format: double
+       * @description Absent when searching by wilaya.
+       */
+      distance_km?: number | null
+      /** Format: int64 */
+      farmers_count: number
+      /** Format: uuid */
+      id: string
+      /** Format: double */
+      rating_avg?: number | null
+      /** Format: int64 */
+      rating_count: number
+      verified: boolean
+      /** Format: int32 */
+      wilaya_code?: number | null
+    }
+    CatalogEntry: {
+      active?: boolean
+      emoji?: string | null
+      /** @description Stable identifier, e.g. `tomato`. Upserts by key. */
+      key: string
+      name_ar: string
+      name_fr: string
+      /** Format: int32 */
+      sort?: number
+    }
+    CatalogItem: {
+      emoji?: string | null
+      /** Format: int32 */
+      id: number
+      key: string
+      name_ar: string
+      name_fr: string
+    }
     Commune: {
       /** Format: int32 */
       id: number
       name_ar: string
       name_fr: string
+    }
+    /** @enum {string} */
+    Condition: 'new' | 'used_good' | 'used_fair' | 'needs_repair'
+    Contact: {
+      call_url: string
+      name?: string | null
+      phone_e164: string
+      whatsapp_url: string
+    }
+    CropDetails: {
+      /** Format: int32 */
+      crop_type_id: number
+      /** Format: int32 */
+      estimated_quantity_kg?: number | null
+      /** Format: date */
+      expected_harvest?: string | null
+      market_target?: string | null
+      /** Format: date */
+      planting_date?: string | null
+      stage?: components['schemas']['CropStage'] | null
+    }
+    /** @enum {string} */
+    CropStage: 'seeds' | 'growth' | 'flowering' | 'ready' | 'harvested'
+    /** @enum {string} */
+    DealType: 'sale' | 'rent' | 'partnership'
+    /** @description Per-kind fields, tagged by `kind`. */
+    Details:
+      | (components['schemas']['CropDetails'] & {
+          /** @enum {string} */
+          kind: 'crop'
+        })
+      | (components['schemas']['LandDetails'] & {
+          /** @enum {string} */
+          kind: 'land'
+        })
+      | (components['schemas']['EquipmentDetails'] & {
+          /** @enum {string} */
+          kind: 'equipment'
+        })
+    Device: {
+      /** Format: uuid */
+      id: string
+    }
+    EquipmentDetails: {
+      condition?: components['schemas']['Condition'] | null
+      /** @description `sale` or `rent`. */
+      deal_type: components['schemas']['DealType']
+      /** Format: int32 */
+      equipment_type_id: number
+      /** Format: int32 */
+      year?: number | null
+    }
+    FarmerProfile: {
+      /**
+       * Format: uuid
+       * @description Agent holding the active Mandate.
+       */
+      agent_id?: string | null
+      agent_name?: string | null
+      bio?: string | null
+      /** Format: int32 */
+      commune_id?: number | null
+      /** Format: int32 */
+      deals_completed: number
+      display_name: string
+      /** @description Whether the Farmer has their own login. */
+      has_login: boolean
+      /** Format: uuid */
+      id: string
+      /** @description Only shown to the Farmer and the Agents who manage them. */
+      phone?: string | null
+      /** Format: int32 */
+      trust_score: number
+      /** Format: int32 */
+      wilaya_code: number
     }
     FieldError: {
       code: string
@@ -190,11 +1049,95 @@ export interface components {
       needs_phone: boolean
       session?: components['schemas']['Session'] | null
     }
+    /** @enum {string} */
+    Intent: 'offer' | 'wanted'
+    /** @enum {string} */
+    Kind: 'crop' | 'land' | 'equipment'
+    KnowledgePost: {
+      author_name?: string | null
+      content: string
+      /** Format: date-time */
+      created_at: string
+      /** Format: uuid */
+      id: string
+      topic: string
+      verified: boolean
+    }
+    LandDetails: {
+      /** Format: int32 */
+      area_m2?: number | null
+      deal_type: components['schemas']['DealType']
+      features?: string[]
+      has_documents?: boolean
+      soil?: string | null
+      water_source?: string[]
+    }
     LatLng: {
       /** Format: double */
       lat: number
       /** Format: double */
       lng: number
+    }
+    Listing: components['schemas']['ListingSummary'] & {
+      /** @description Whether the signed-in user may edit it and answer its requests. */
+      can_manage: boolean
+      description: string
+      details: components['schemas']['Details']
+      farmer?: components['schemas']['PersonCard'] | null
+      location?: components['schemas']['LatLng'] | null
+      /** @description Who posted it. Phone numbers are shared only once a request is accepted. */
+      owner: components['schemas']['PersonCard']
+      rejection_reason?: string | null
+      youtube_video_ids: string[]
+    }
+    ListingSummary: {
+      /** Format: int32 */
+      commune_id?: number | null
+      /** Format: date-time */
+      created_at: string
+      /** Format: int32 */
+      crop_type_id?: number | null
+      deal_type?: components['schemas']['DealType'] | null
+      /**
+       * Format: double
+       * @description Present when searching near a position.
+       */
+      distance_km?: number | null
+      /** Format: uuid */
+      id: string
+      intent: components['schemas']['Intent']
+      kind: components['schemas']['Kind']
+      negotiable: boolean
+      price?: components['schemas']['Price'] | null
+      stage?: components['schemas']['CropStage'] | null
+      /** @description `pending`, `approved`, `rejected` or `archived`. */
+      status: string
+      title: string
+      /** Format: int32 */
+      wilaya_code: number
+    }
+    Mandate: {
+      /** Format: uuid */
+      agent_id: string
+      agent_name?: string | null
+      /**
+       * Format: double
+       * @description For information only; no money moves through the app.
+       */
+      commission_pct?: number | null
+      /** Format: uuid */
+      farmer_id: string
+      farmer_name: string
+      /** Format: uuid */
+      id: string
+      /** Format: date-time */
+      requested_at: string
+      /** @example requested */
+      status: string
+    }
+    MarkRead: {
+      /** @description Mark these as read; omit to mark everything read. */
+      ids?: string[] | null
     }
     Me: {
       /** Format: int32 */
@@ -211,6 +1154,106 @@ export interface components {
       role?: components['schemas']['Role'] | null
       /** Format: int32 */
       wilaya_code?: number | null
+    }
+    NewDevice: {
+      app_version?: string | null
+      fcm_token: string
+      /** @description `android` or `ios`. */
+      platform: string
+    }
+    NewFarmer: {
+      bio?: string | null
+      /**
+       * Format: uuid
+       * @description Client-generated UUID; retrying with the same value returns the same Farmer.
+       */
+      client_ref?: string | null
+      /** Format: int32 */
+      commune_id?: number | null
+      display_name: string
+      location?: components['schemas']['LatLng'] | null
+      phone?: string | null
+      /** Format: int32 */
+      wilaya_code: number
+    }
+    NewInquiry: {
+      note?: string | null
+    }
+    NewInspection: {
+      note?: string | null
+      /** Format: date */
+      proposed_date?: string | null
+    }
+    NewKnowledge: {
+      content: string
+      topic: string
+    }
+    NewListing: {
+      /**
+       * Format: uuid
+       * @description Client-generated UUID; retrying with the same value returns the same Listing.
+       */
+      client_ref?: string | null
+      /** Format: int32 */
+      commune_id?: number | null
+      description?: string
+      details: components['schemas']['Details']
+      /**
+       * Format: uuid
+       * @description For Crop Offers: the Farmer the crop belongs to. Defaults to the
+       *     signed-in Farmer's own profile.
+       */
+      farmer_id?: string | null
+      intent: components['schemas']['Intent']
+      location?: components['schemas']['LatLng'] | null
+      negotiable?: boolean
+      price?: components['schemas']['Price'] | null
+      title: string
+      /** Format: int32 */
+      wilaya_code: number
+      /** @description Links to videos on the channel; up to 5. */
+      youtube_urls?: string[]
+    }
+    NewMandate: {
+      /** Format: uuid */
+      agent_id: string
+      /**
+       * Format: double
+       * @description 0..=50, optional.
+       */
+      commission_pct?: number | null
+    }
+    NewPreOrder: {
+      note?: string | null
+      /**
+       * Format: int64
+       * @description Offered price in DZD centimes per kg.
+       */
+      price_per_kg_centimes: number
+      /** Format: int32 */
+      quantity_kg: number
+    }
+    NewReview: {
+      comment?: string | null
+      /**
+       * Format: int32
+       * @description 1..=5
+       */
+      rating: number
+      /** Format: uuid */
+      request_id: string
+      request_type: components['schemas']['RequestType']
+    }
+    Notification: {
+      /** Format: date-time */
+      created_at: string
+      /** Format: uuid */
+      id: string
+      /** @description Parameters for the message and the link target (ids). */
+      payload: Record<string, never>
+      read: boolean
+      /** @description i18n key, e.g. `request_accepted`. */
+      type: string
     }
     Onboarding: {
       /** Format: int32 */
@@ -235,6 +1278,199 @@ export interface components {
       google_id_token?: string | null
       phone: string
     }
+    Page_AdminUserRow: {
+      items: {
+        /** Format: int32 */
+        admin_level: number
+        /** Format: date-time */
+        created_at: string
+        display_name?: string | null
+        /** Format: uuid */
+        id: string
+        is_blocked: boolean
+        phone: string
+        role?: string | null
+        /** @description For Agents. */
+        verified?: boolean | null
+        /** Format: int32 */
+        wilaya_code?: number | null
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_FarmerProfile: {
+      items: {
+        /**
+         * Format: uuid
+         * @description Agent holding the active Mandate.
+         */
+        agent_id?: string | null
+        agent_name?: string | null
+        bio?: string | null
+        /** Format: int32 */
+        commune_id?: number | null
+        /** Format: int32 */
+        deals_completed: number
+        display_name: string
+        /** @description Whether the Farmer has their own login. */
+        has_login: boolean
+        /** Format: uuid */
+        id: string
+        /** @description Only shown to the Farmer and the Agents who manage them. */
+        phone?: string | null
+        /** Format: int32 */
+        trust_score: number
+        /** Format: int32 */
+        wilaya_code: number
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_KnowledgePost: {
+      items: {
+        author_name?: string | null
+        content: string
+        /** Format: date-time */
+        created_at: string
+        /** Format: uuid */
+        id: string
+        topic: string
+        verified: boolean
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_ListingSummary: {
+      items: {
+        /** Format: int32 */
+        commune_id?: number | null
+        /** Format: date-time */
+        created_at: string
+        /** Format: int32 */
+        crop_type_id?: number | null
+        deal_type?: components['schemas']['DealType'] | null
+        /**
+         * Format: double
+         * @description Present when searching near a position.
+         */
+        distance_km?: number | null
+        /** Format: uuid */
+        id: string
+        intent: components['schemas']['Intent']
+        kind: components['schemas']['Kind']
+        negotiable: boolean
+        price?: components['schemas']['Price'] | null
+        stage?: components['schemas']['CropStage'] | null
+        /** @description `pending`, `approved`, `rejected` or `archived`. */
+        status: string
+        title: string
+        /** Format: int32 */
+        wilaya_code: number
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_Notification: {
+      items: {
+        /** Format: date-time */
+        created_at: string
+        /** Format: uuid */
+        id: string
+        /** @description Parameters for the message and the link target (ids). */
+        payload: Record<string, never>
+        read: boolean
+        /** @description i18n key, e.g. `request_accepted`. */
+        type: string
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_QueueItem: {
+      items: {
+        description: string
+        /** Format: uuid */
+        id: string
+        /** @description `offer` or `wanted`. */
+        intent: string
+        /** @description `crop`, `land` or `equipment`. */
+        kind: string
+        owner_name?: string | null
+        /** Format: uuid */
+        owner_user_id: string
+        title: string
+        /** Format: date-time */
+        updated_at: string
+        /** Format: int32 */
+        wilaya_code: number
+        youtube_video_ids: string[]
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_RequestView: {
+      items: {
+        contact?: components['schemas']['Contact'] | null
+        /** Format: date-time */
+        created_at: string
+        from_name?: string | null
+        /** Format: uuid */
+        from_user_id: string
+        /** Format: uuid */
+        id: string
+        /** Format: uuid */
+        listing_id: string
+        listing_title: string
+        note?: string | null
+        /** Format: int64 */
+        price_per_kg_centimes?: number | null
+        /** Format: date */
+        proposed_date?: string | null
+        /** Format: int32 */
+        quantity_kg?: number | null
+        /** @description Whether the signed-in user has already reviewed this (completed) request. */
+        reviewed: boolean
+        /** @description `pending`, `accepted`, `rejected`, `completed` or `cancelled`. */
+        status: string
+        type: components['schemas']['RequestType']
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    Page_Review: {
+      items: {
+        /** Format: uuid */
+        author_id: string
+        author_name?: string | null
+        comment?: string | null
+        /** Format: date-time */
+        created_at: string
+        /** Format: uuid */
+        id: string
+        /** Format: int32 */
+        rating: number
+      }[]
+      /** @description Pass as `cursor` to fetch the next page; absent on the last page. */
+      next_cursor?: string | null
+    }
+    PersonCard: {
+      display_name?: string | null
+      /** Format: uuid */
+      id: string
+      /** Format: double */
+      rating_avg?: number | null
+      /** Format: int64 */
+      rating_count: number
+    }
+    Price: {
+      /**
+       * Format: int64
+       * @description Integer DZD centimes (100 = 1 DZD).
+       */
+      dzd_centimes: number
+      unit: components['schemas']['PriceUnit']
+    }
+    /** @enum {string} */
+    PriceUnit: 'per_kg' | 'total' | 'per_month' | 'per_day' | 'per_hectare'
     Problem: {
       /** @description Stable machine-readable error code, e.g. `validation_failed`. */
       code: string
@@ -245,8 +1481,69 @@ export interface components {
       status: number
       title: string
     }
+    QueueItem: {
+      description: string
+      /** Format: uuid */
+      id: string
+      /** @description `offer` or `wanted`. */
+      intent: string
+      /** @description `crop`, `land` or `equipment`. */
+      kind: string
+      owner_name?: string | null
+      /** Format: uuid */
+      owner_user_id: string
+      title: string
+      /** Format: date-time */
+      updated_at: string
+      /** Format: int32 */
+      wilaya_code: number
+      youtube_video_ids: string[]
+    }
     RefreshRequest: {
       refresh_token: string
+    }
+    Rejection: {
+      /** @description Shown to the poster, e.g. "Photos do not show the crop". */
+      reason: string
+    }
+    /** @enum {string} */
+    RequestType: 'inspection' | 'pre_order' | 'inquiry'
+    RequestView: {
+      contact?: components['schemas']['Contact'] | null
+      /** Format: date-time */
+      created_at: string
+      from_name?: string | null
+      /** Format: uuid */
+      from_user_id: string
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      listing_id: string
+      listing_title: string
+      note?: string | null
+      /** Format: int64 */
+      price_per_kg_centimes?: number | null
+      /** Format: date */
+      proposed_date?: string | null
+      /** Format: int32 */
+      quantity_kg?: number | null
+      /** @description Whether the signed-in user has already reviewed this (completed) request. */
+      reviewed: boolean
+      /** @description `pending`, `accepted`, `rejected`, `completed` or `cancelled`. */
+      status: string
+      type: components['schemas']['RequestType']
+    }
+    Review: {
+      /** Format: uuid */
+      author_id: string
+      author_name?: string | null
+      comment?: string | null
+      /** Format: date-time */
+      created_at: string
+      /** Format: uuid */
+      id: string
+      /** Format: int32 */
+      rating: number
     }
     /**
      * @description The role a user picks at onboarding. Admin is a flag, not a role.
@@ -264,6 +1561,46 @@ export interface components {
       needs_onboarding: boolean
       refresh_token: string
       user: components['schemas']['Me']
+    }
+    Stats: {
+      /** @description Approved Listings per wilaya code. */
+      approved_by_wilaya: unknown
+      /** @description Listings by kind and status, e.g. `{"crop": {"approved": 3}}`. */
+      listings: unknown
+      /** Format: int64 */
+      pending_queue: number
+      requests_by_status: unknown
+      /** @description Sign-ups per day for the last 30 days, `[{"day": "2026-10-01", "count": 4}]`. */
+      signups_last_30_days: unknown
+      /** @description Users by role (`none` = onboarding not finished). */
+      users_by_role: unknown
+    }
+    UnreadCount: {
+      /** Format: int64 */
+      unread: number
+    }
+    UpdateFarmer: {
+      bio?: string | null
+      /** Format: int32 */
+      commune_id?: number | null
+      display_name?: string | null
+      location?: components['schemas']['LatLng'] | null
+      phone?: string | null
+      /** Format: int32 */
+      wilaya_code?: number | null
+    }
+    UpdateListing: {
+      /** Format: int32 */
+      commune_id?: number | null
+      description?: string | null
+      details?: components['schemas']['Details'] | null
+      location?: components['schemas']['LatLng'] | null
+      negotiable?: boolean | null
+      price?: components['schemas']['Price'] | null
+      title?: string | null
+      /** Format: int32 */
+      wilaya_code?: number | null
+      youtube_urls?: string[] | null
     }
     UpdateMe: {
       /** Format: int32 */
@@ -290,6 +1627,341 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  verify_agent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Verified */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description No such Agent */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  upsert_crop_type: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CatalogEntry']
+      }
+    }
+    responses: {
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  upsert_equipment_type: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CatalogEntry']
+      }
+    }
+    responses: {
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  verify_knowledge: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Verified */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  approve_listing: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Approved */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `not_pending` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  reject_listing: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Rejection']
+      }
+    }
+    responses: {
+      /** @description Rejected */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `not_pending` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  moderation_queue: {
+    parameters: {
+      query?: {
+        /** @description Only this kind: `crop`, `land` or `equipment`. */
+        kind?: string
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Pending listings */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_QueueItem']
+        }
+      }
+      /** @description Admins only */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  admin_stats: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Stats */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Stats']
+        }
+      }
+    }
+  }
+  list_users: {
+    parameters: {
+      query?: {
+        /** @description Name or phone fragment. */
+        q?: string
+        role?: string
+        blocked?: boolean
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Users */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_AdminUserRow']
+        }
+      }
+    }
+  }
+  block_user: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Blocked */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  unblock_user: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Unblocked */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  my_farmers: {
+    parameters: {
+      query?: {
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Farmers */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_FarmerProfile']
+        }
+      }
+    }
+  }
+  nearby_agents: {
+    parameters: {
+      query?: {
+        lat?: number
+        lng?: number
+        /** @description Search radius, 1..=300 km (default 50). */
+        radius_km?: number
+        /** @description Used when no position is given. */
+        wilaya_code?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Agents, nearest first */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AgentCard'][]
+        }
+      }
+      /** @description Need lat+lng or wilaya_code */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   google: {
     parameters: {
       query?: never
@@ -511,6 +2183,207 @@ export interface operations {
       }
     }
   }
+  crop_types: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Crop types */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CatalogItem'][]
+        }
+      }
+    }
+  }
+  equipment_types: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Equipment types */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['CatalogItem'][]
+        }
+      }
+    }
+  }
+  register_device: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewDevice']
+      }
+    }
+    responses: {
+      /** @description Registered */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Device']
+        }
+      }
+    }
+  }
+  remove_device: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Removed */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  create_farmer: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewFarmer']
+      }
+    }
+    responses: {
+      /** @description Already created with this client_ref */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FarmerProfile']
+        }
+      }
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FarmerProfile']
+        }
+      }
+      /** @description Only Agents can register Farmers */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Invalid input */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  get_farmer: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Farmer */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FarmerProfile']
+        }
+      }
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  update_farmer: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateFarmer']
+      }
+    }
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['FarmerProfile']
+        }
+      }
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   list_wilayas: {
     parameters: {
       query?: never
@@ -563,6 +2436,636 @@ export interface operations {
       }
       /** @description Invalid wilaya code */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  list_knowledge: {
+    parameters: {
+      query?: {
+        topic?: string
+        /** @description Free-text search. */
+        q?: string
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Posts */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_KnowledgePost']
+        }
+      }
+    }
+  }
+  create_knowledge: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewKnowledge']
+      }
+    }
+    responses: {
+      /** @description Submitted */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['KnowledgePost']
+        }
+      }
+    }
+  }
+  search_listings: {
+    parameters: {
+      query?: {
+        kind?: components['schemas']['Kind']
+        intent?: components['schemas']['Intent']
+        wilaya_code?: number
+        commune_id?: number
+        crop_type_id?: number
+        equipment_type_id?: number
+        deal_type?: components['schemas']['DealType']
+        stage?: components['schemas']['CropStage']
+        /** @description In DZD centimes. */
+        min_price?: number
+        max_price?: number
+        lat?: number
+        lng?: number
+        /** @description With `lat`/`lng`: only within this radius (1..=500 km). */
+        radius_km?: number
+        /** @description Free text, Arabic or French; accents and small typos are tolerated. */
+        q?: string
+        /** @description `recent` (default, paginated with `cursor`), `nearest` (needs lat/lng), `price_asc`, `price_desc`. */
+        sort?: 'recent' | 'nearest' | 'price_asc' | 'price_desc'
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Matching listings */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ListingSummary']
+        }
+      }
+      /** @description Invalid filters */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_listing: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewListing']
+      }
+    }
+    responses: {
+      /** @description Already created with this client_ref */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Listing']
+        }
+      }
+      /** @description Created (pending approval) */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Listing']
+        }
+      }
+      /** @description Not allowed to post for this Farmer */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Invalid input */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  map_listings: {
+    parameters: {
+      query: {
+        /** @description `min_lng,min_lat,max_lng,max_lat` */
+        bbox: string
+        kind?: components['schemas']['Kind']
+        intent?: components['schemas']['Intent']
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description GeoJSON FeatureCollection */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': Record<string, never>
+        }
+      }
+      /** @description Invalid bbox */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  my_listings: {
+    parameters: {
+      query?: {
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description My listings */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_ListingSummary']
+        }
+      }
+    }
+  }
+  get_listing: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Listing, with an ETag for If-Match */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Listing']
+        }
+      }
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  archive_listing: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Archived */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  update_listing: {
+    parameters: {
+      query?: never
+      header?: {
+        /** @description ETag from the last read */
+        'If-Match'?: string | null
+      }
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateListing']
+      }
+    }
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Listing']
+        }
+      }
+      /** @description Not allowed */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `listing_changed`: reload and retry */
+      412: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_inquiry: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewInquiry']
+      }
+    }
+    responses: {
+      /** @description Sent */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description `request_already_pending` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `use_pre_order_or_inspection` for Crop Offers */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `too_many_pending_requests` */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_inspection: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewInspection']
+      }
+    }
+    responses: {
+      /** @description Sent */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description `request_already_pending` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `crop_offers_only` or invalid input */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `too_many_pending_requests` */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_pre_order: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewPreOrder']
+      }
+    }
+    responses: {
+      /** @description Sent */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description `request_already_pending` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `crop_offers_only` or invalid input */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `too_many_pending_requests` */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  request_mandate: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewMandate']
+      }
+    }
+    responses: {
+      /** @description Requested */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Mandate']
+        }
+      }
+      /** @description No such Agent */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `mandate_already_active` or `mandate_already_requested` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  my_mandates: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Mandates */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Mandate'][]
+        }
+      }
+    }
+  }
+  accept_mandate: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Active */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Mandate']
+        }
+      }
+      /** @description `mandate_already_active` or `mandate_invalid_transition` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  decline_mandate: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Declined */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Mandate']
+        }
+      }
+      /** @description `mandate_invalid_transition` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  end_mandate: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Ended */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Mandate']
+        }
+      }
+      /** @description `mandate_invalid_transition` */
+      409: {
         headers: {
           [name: string]: unknown
         }
@@ -652,6 +3155,352 @@ export interface operations {
       }
       /** @description Invalid input */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  list_notifications: {
+    parameters: {
+      query?: {
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Notifications */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_Notification']
+        }
+      }
+    }
+  }
+  mark_read: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkRead']
+      }
+    }
+    responses: {
+      /** @description Done */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  unread_count: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Unread count */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['UnreadCount']
+        }
+      }
+    }
+  }
+  incoming: {
+    parameters: {
+      query?: {
+        /** @description Filter by status, e.g. `pending`. */
+        status?: string
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Incoming requests */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_RequestView']
+        }
+      }
+    }
+  }
+  outgoing: {
+    parameters: {
+      query?: {
+        /** @description Filter by status, e.g. `pending`. */
+        status?: string
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Outgoing requests */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_RequestView']
+        }
+      }
+    }
+  }
+  accept_request: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        type: components['schemas']['RequestType']
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description Not found or not yours */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `request_invalid_transition` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  cancel_request: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        type: components['schemas']['RequestType']
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description Not found or not yours */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `request_invalid_transition` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  complete_request: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        type: components['schemas']['RequestType']
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description Not found or not yours */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `request_invalid_transition` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  reject_request: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        type: components['schemas']['RequestType']
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RequestView']
+        }
+      }
+      /** @description Not found or not yours */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `request_invalid_transition` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  list_reviews: {
+    parameters: {
+      query?: {
+        user_id?: string
+        farmer_id?: string
+        cursor?: string
+        limit?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Reviews */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Page_Review']
+        }
+      }
+      /** @description Give exactly one of user_id or farmer_id */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_review: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewReview']
+      }
+    }
+    responses: {
+      /** @description Posted */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Review']
+        }
+      }
+      /** @description `already_reviewed` or `request_not_completed` */
+      409: {
         headers: {
           [name: string]: unknown
         }

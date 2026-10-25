@@ -28,9 +28,9 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(request_mandate))
         .routes(routes!(my_mandates))
-        .routes(routes!(accept))
-        .routes(routes!(decline))
-        .routes(routes!(end))
+        .routes(routes!(accept_mandate))
+        .routes(routes!(decline_mandate))
+        .routes(routes!(end_mandate))
 }
 
 #[derive(Debug, Serialize, ToSchema, sqlx::FromRow)]
@@ -224,7 +224,7 @@ async fn transition(
     params(("id" = Uuid, Path)),
     responses((status = 200, description = "Active", body = Mandate),
               (status = 409, description = "`mandate_already_active` or `mandate_invalid_transition`", body = crate::error::Problem)))]
-async fn accept(
+async fn accept_mandate(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
@@ -239,7 +239,7 @@ async fn accept(
     params(("id" = Uuid, Path)),
     responses((status = 200, description = "Declined", body = Mandate),
               (status = 409, description = "`mandate_invalid_transition`", body = crate::error::Problem)))]
-async fn decline(
+async fn decline_mandate(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
@@ -255,7 +255,7 @@ async fn decline(
     params(("id" = Uuid, Path)),
     responses((status = 200, description = "Ended", body = Mandate),
               (status = 409, description = "`mandate_invalid_transition`", body = crate::error::Problem)))]
-async fn end(
+async fn end_mandate(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
