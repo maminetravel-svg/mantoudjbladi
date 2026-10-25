@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::{
     AppState,
     error::{ApiError, ApiResult},
-    extract::AuthUser,
+    extract::{ApiJson, AuthUser},
 };
 
 pub fn router() -> OpenApiRouter<AppState> {
@@ -128,7 +128,7 @@ pub async fn validate_place(
 async fn update_me(
     State(state): State<AppState>,
     user: AuthUser,
-    Json(body): Json<UpdateMe>,
+    ApiJson(body): ApiJson<UpdateMe>,
 ) -> ApiResult<Json<Me>> {
     let name = body
         .display_name

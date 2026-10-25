@@ -15,7 +15,7 @@ jsonwebtoken = { version = "9", default-features = false }
 rand = "0.9"
 sha2 = "0.10"
 uuid = { version = "1", features = ["v7", "serde"] }
-time = { version = "0.3", features = ["serde", "serde-well-known"] }
+time = { version = "0.3", features = ["serde", "serde-well-known", "serde-human-readable"] }
 anyhow = "1"
 axum = { version = "0.8", features = ["macros"] }
 serde = { version = "1", features = ["derive"] }

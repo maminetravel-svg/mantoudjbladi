@@ -14,7 +14,7 @@ use uuid::Uuid;
 use crate::{
     AppState,
     error::{ApiError, ApiResult},
-    extract::{AuthUser, Page, Pagination},
+    extract::{ApiJson, AuthUser, Page, Pagination},
     facts,
     routes::me::{LatLng, validate_display_name, validate_place},
 };
@@ -89,7 +89,7 @@ pub struct NewFarmer {
 async fn create_farmer(
     State(state): State<AppState>,
     user: AuthUser,
-    Json(body): Json<NewFarmer>,
+    ApiJson(body): ApiJson<NewFarmer>,
 ) -> ApiResult<(StatusCode, Json<FarmerProfile>)> {
     facts::require(&user, &Action::CreateFarmerProfile)?;
     if let Some(r) = body.client_ref {
@@ -186,7 +186,7 @@ async fn update_farmer(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
-    Json(body): Json<UpdateFarmer>,
+    ApiJson(body): ApiJson<UpdateFarmer>,
 ) -> ApiResult<Json<FarmerProfile>> {
     let f = facts::farmer(&state.db, id).await?;
     facts::require(&user, &Action::EditFarmerProfile(&f))?;

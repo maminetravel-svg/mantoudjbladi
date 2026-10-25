@@ -31,6 +31,9 @@ pub struct FieldError {
 pub enum ApiError {
     #[error("validation failed")]
     Validation(Vec<FieldError>),
+    /// The JSON body could not be parsed into the expected shape.
+    #[error("invalid body: {0}")]
+    InvalidBody(String),
     #[error("not found")]
     NotFound,
     #[error("unauthorized")]
@@ -59,7 +62,17 @@ impl ApiError {
     }
 
     fn problem(self) -> Problem {
+        if let Self::InvalidBody(detail) = self {
+            return Problem {
+                code: "invalid_body",
+                title: "Invalid request body",
+                status: 422,
+                detail: Some(detail),
+                fields: vec![],
+            };
+        }
         let (status, code, title, fields) = match self {
+            Self::InvalidBody(_) => unreachable!(),
             Self::Validation(f) => (
                 StatusCode::UNPROCESSABLE_ENTITY,
                 "validation_failed",

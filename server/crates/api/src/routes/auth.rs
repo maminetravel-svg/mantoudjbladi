@@ -23,7 +23,7 @@ use crate::{
         tokens::{self, ACCESS_TTL_SECS, REFRESH_TTL_DAYS},
     },
     error::{ApiError, ApiResult},
-    extract::AuthUser,
+    extract::{ApiJson, AuthUser},
     routes::me::{self, LatLng, Me},
 };
 
@@ -105,7 +105,7 @@ pub struct OtpRequest {
 async fn request_otp(
     State(state): State<AppState>,
     connect: Option<Extension<ConnectInfo<SocketAddr>>>,
-    Json(body): Json<OtpRequest>,
+    ApiJson(body): ApiJson<OtpRequest>,
 ) -> ApiResult<StatusCode> {
     let phone = phone(&body.phone)?;
     let (recent, last_age): (i64, Option<f64>) = sqlx::query_as(
@@ -169,7 +169,7 @@ pub struct OtpVerify {
     ))]
 async fn verify_otp(
     State(state): State<AppState>,
-    Json(body): Json<OtpVerify>,
+    ApiJson(body): ApiJson<OtpVerify>,
 ) -> ApiResult<Json<Session>> {
     let phone = phone(&body.phone)?;
     let google = match &body.google_id_token {
@@ -280,7 +280,7 @@ pub struct GoogleSignInResult {
     ))]
 async fn google(
     State(state): State<AppState>,
-    Json(body): Json<GoogleSignIn>,
+    ApiJson(body): ApiJson<GoogleSignIn>,
 ) -> ApiResult<Json<GoogleSignInResult>> {
     let identity = state
         .google
@@ -324,7 +324,7 @@ pub struct RefreshRequest {
     ))]
 async fn refresh(
     State(state): State<AppState>,
-    Json(body): Json<RefreshRequest>,
+    ApiJson(body): ApiJson<RefreshRequest>,
 ) -> ApiResult<Json<Session>> {
     let mut tx = state.db.begin().await?;
     let row: Option<(Uuid, Uuid, Uuid, Option<String>, bool, bool)> = sqlx::query_as(
@@ -373,7 +373,7 @@ async fn refresh(
     responses((status = 204, description = "Signed out")))]
 async fn logout(
     State(state): State<AppState>,
-    Json(body): Json<RefreshRequest>,
+    ApiJson(body): ApiJson<RefreshRequest>,
 ) -> ApiResult<StatusCode> {
     sqlx::query(
         "UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL",
@@ -406,7 +406,7 @@ pub struct Onboarding {
 async fn onboarding(
     State(state): State<AppState>,
     user: AuthUser,
-    Json(body): Json<Onboarding>,
+    ApiJson(body): ApiJson<Onboarding>,
 ) -> ApiResult<Json<Me>> {
     if user.role().is_some() {
         return Err(ApiError::Conflict("already_onboarded"));

@@ -4,5 +4,6 @@ pub mod mandate;
 pub mod phone;
 pub mod policy;
 pub mod role;
+pub mod youtube;
 
 pub use role::Role;

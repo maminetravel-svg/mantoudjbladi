@@ -19,7 +19,7 @@ use uuid::Uuid;
 use crate::{
     AppState,
     error::{ApiError, ApiResult},
-    extract::AuthUser,
+    extract::{ApiJson, AuthUser},
     facts,
     notify::{self, kind},
 };
@@ -77,7 +77,7 @@ fn unique_violation(e: &sqlx::Error, constraint: &str) -> bool {
 async fn request_mandate(
     State(state): State<AppState>,
     user: AuthUser,
-    Json(body): Json<NewMandate>,
+    ApiJson(body): ApiJson<NewMandate>,
 ) -> ApiResult<(StatusCode, Json<Mandate>)> {
     let farmer_id = facts::own_farmer_id(&state.db, user.id)
         .await?

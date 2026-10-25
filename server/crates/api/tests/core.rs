@@ -98,3 +98,16 @@ async fn openapi_documents_the_v1_routes(db: PgPool) {
     assert!(spec["paths"]["/v1/geo/wilayas/{code}/communes"]["get"].is_object());
     assert!(spec["components"]["schemas"]["Problem"].is_object());
 }
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn malformed_json_body_returns_problem_json(db: PgPool) {
+    let app = TestApp::new(db);
+    let res = app
+        .post("/v1/auth/otp/request", serde_json::json!({ "phone": 5 }))
+        .await;
+    assert_eq!(res.status(), 422);
+    assert_eq!(res.headers()["content-type"], "application/problem+json");
+    let body = json(res).await;
+    assert_eq!(body["code"], "invalid_body");
+    assert!(body["detail"].as_str().unwrap().contains("phone"));
+}
