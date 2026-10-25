@@ -17,7 +17,7 @@ fmt:
 
 lint:
     bun run lint
-    cd server && cargo fmt --check && cargo clippy --all-targets -- -D warnings
+    cd server && cargo fmt --check && cargo clippy --all-targets --features api/s3 -- -D warnings
 
 test:
     bun run test

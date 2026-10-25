@@ -20,7 +20,8 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(&config.bind_addr).await?;
     tracing::info!(addr = %config.bind_addr, env = ?config.env, "listening");
 
-    let state = AppState::from_config(db, config);
+    let state = AppState::from_config(db, config)?;
+    spawn_media_gc(state.clone());
     axum::serve(
         listener,
         api::app(state).into_make_service_with_connect_info::<std::net::SocketAddr>(),
@@ -28,6 +29,21 @@ async fn main() -> anyhow::Result<()> {
     .with_graceful_shutdown(shutdown_signal())
     .await?;
     Ok(())
+}
+
+/// Hourly: delete uploads nothing references (plan 06.5).
+fn spawn_media_gc(state: AppState) {
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(std::time::Duration::from_secs(3600));
+        loop {
+            tick.tick().await;
+            match api::routes::media::collect_garbage(&state).await {
+                Ok(0) => {}
+                Ok(n) => tracing::info!(removed = n, "media garbage collected"),
+                Err(e) => tracing::error!(error = %e, "media garbage collection failed"),
+            }
+        }
+    });
 }
 
 fn init_tracing(env: AppEnv) {

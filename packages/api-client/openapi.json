@@ -2287,6 +2287,66 @@
         ]
       }
     },
+    "/v1/media/images": {
+      "post": {
+        "tags": ["media"],
+        "summary": "Upload one image (`multipart/form-data`, field `file`): JPEG, PNG or WebP,\nup to 15 MB and 40 megapixels. Returns its variant URLs; attach it to a\nListing with `media_ids`. Unattached uploads are deleted after a day.",
+        "operationId": "upload_image",
+        "requestBody": {
+          "description": "Field `file`: the image",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaView"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "`file_too_large` or `image_too_large`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "`unsupported_format` (convert HEIC to JPEG on the device)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`file` field missing or unreadable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/notifications": {
       "get": {
         "tags": ["notifications"],
@@ -2845,6 +2905,29 @@
           }
         ]
       }
+    },
+    "/v1/videos": {
+      "get": {
+        "tags": ["media"],
+        "summary": "The channel's latest videos, newest first. Empty if no channel is configured.",
+        "operationId": "list_videos",
+        "responses": {
+          "200": {
+            "description": "Videos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Video"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
     }
   },
   "components": {
@@ -3336,7 +3419,14 @@
           },
           {
             "type": "object",
-            "required": ["description", "youtube_video_ids", "details", "owner", "can_manage"],
+            "required": [
+              "description",
+              "youtube_video_ids",
+              "media",
+              "details",
+              "owner",
+              "can_manage"
+            ],
             "properties": {
               "can_manage": {
                 "type": "boolean",
@@ -3368,6 +3458,13 @@
                     "type": "null"
                   }
                 ]
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MediaView"
+                },
+                "description": "Photos in display order; the first is the cover."
               },
               "owner": {
                 "$ref": "#/components/schemas/PersonCard",
@@ -3402,6 +3499,17 @@
           "commune_id": {
             "type": ["integer", "null"],
             "format": "int32"
+          },
+          "cover": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MediaView",
+                "description": "First photo, if any."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created_at": {
             "type": "string",
@@ -3569,6 +3677,40 @@
           }
         }
       },
+      "MediaView": {
+        "type": "object",
+        "description": "An uploaded image. Use `blurhash` as a placeholder while variants load,\nand `width`/`height` to reserve space.",
+        "required": ["id", "width", "height", "thumb", "card", "full"],
+        "properties": {
+          "blurhash": {
+            "type": ["string", "null"]
+          },
+          "card": {
+            "$ref": "#/components/schemas/VariantUrls",
+            "description": "720 px."
+          },
+          "full": {
+            "$ref": "#/components/schemas/VariantUrls",
+            "description": "1600 px."
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "thumb": {
+            "$ref": "#/components/schemas/VariantUrls",
+            "description": "320 px on the long edge."
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "NewDevice": {
         "type": "object",
         "required": ["fcm_token", "platform"],
@@ -3691,6 +3833,14 @@
                 "type": "null"
               }
             ]
+          },
+          "media_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Uploaded images (`POST /media/images`) in display order; up to 10."
           },
           "negotiable": {
             "type": "boolean"
@@ -4044,6 +4194,17 @@
                 "commune_id": {
                   "type": ["integer", "null"],
                   "format": "int32"
+                },
+                "cover": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/MediaView",
+                      "description": "First photo, if any."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "created_at": {
                   "type": "string",
@@ -4734,6 +4895,14 @@
               }
             ]
           },
+          "media_ids": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Replaces the photos, in display order."
+          },
           "negotiable": {
             "type": ["boolean", "null"]
           },
@@ -4790,6 +4959,47 @@
           "wilaya_code": {
             "type": ["integer", "null"],
             "format": "int32"
+          }
+        }
+      },
+      "VariantUrls": {
+        "type": "object",
+        "required": ["width", "height", "avif", "webp"],
+        "properties": {
+          "avif": {
+            "type": "string"
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "webp": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "Video": {
+        "type": "object",
+        "required": ["id", "title", "published", "thumbnail"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string",
+            "description": "RFC 3339."
+          },
+          "thumbnail": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
           }
         }
       },

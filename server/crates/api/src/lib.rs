@@ -16,9 +16,7 @@ use axum::{Router, http::HeaderName};
 use tower_http::{
     compression::CompressionLayer,
     cors::{AllowOrigin, CorsLayer},
-    limit::RequestBodyLimitLayer,
     request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
-    timeout::TimeoutLayer,
     trace::TraceLayer,
 };
 
@@ -43,17 +41,24 @@ pub fn app(state: AppState) -> Router {
     if state.config.env == AppEnv::Dev {
         use utoipa_scalar::Servable;
         router = router.merge(utoipa_scalar::Scalar::with_url("/docs", api));
+        // In production Caddy serves media; in dev the API does.
+        let files = tower::ServiceBuilder::new()
+            .layer(tower_http::set_header::SetResponseHeaderLayer::overriding(
+                http::header::CACHE_CONTROL,
+                http::HeaderValue::from_static("public, max-age=31536000, immutable"),
+            ))
+            .service(tower_http::services::ServeDir::new(
+                &state.config.media.root,
+            ));
+        router = router.nest_service("/media", files);
     }
 
     let cors = cors_layer(&state.config);
 
     let router = router
         .with_state(state)
-        .layer(RequestBodyLimitLayer::new(1024 * 1024))
-        .layer(TimeoutLayer::with_status_code(
-            http::StatusCode::REQUEST_TIMEOUT,
-            Duration::from_secs(15),
-        ))
+        // Upload routes raise this with their own DefaultBodyLimit.
+        .layer(axum::extract::DefaultBodyLimit::max(1024 * 1024))
         .layer(CompressionLayer::new());
 
     let router = if rate_limited {

@@ -8,5 +8,7 @@ pub mod inbox;
 pub mod listings;
 pub mod mandates;
 pub mod me;
+pub mod media;
 pub mod rate_limit;
 pub mod requests;
+pub mod videos;

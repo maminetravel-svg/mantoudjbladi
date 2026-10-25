@@ -4,10 +4,18 @@ edition.workspace = true
 version.workspace = true
 publish.workspace = true
 
+[features]
+# Allow MEDIA_STORE=s3 (Cloudflare R2 / any S3-compatible bucket).
+s3 = ["media/s3"]
+
 [dependencies]
 db = { path = "../db" }
 domain = { path = "../domain" }
 adapters = { path = "../adapters" }
+media = { path = "../media" }
+bytes = "1"
+quick-xml = { version = "0.37", features = ["serialize"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 hex = "0.4"
 rust_decimal = { version = "1", features = ["serde-float"] }
 hmac = "0.12"
@@ -17,14 +25,14 @@ sha2 = "0.10"
 uuid = { version = "1", features = ["v7", "serde"] }
 time = { version = "0.3", features = ["serde", "serde-well-known", "serde-human-readable"] }
 anyhow = "1"
-axum = { version = "0.8", features = ["macros"] }
+axum = { version = "0.8", features = ["macros", "multipart"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "uuid", "time", "ipnetwork", "rust_decimal"] }
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 tower = "0.5"
-tower-http = { version = "0.7", features = ["trace", "cors", "compression-full", "timeout", "request-id", "limit", "util"] }
+tower-http = { version = "0.7", features = ["trace", "cors", "compression-full", "timeout", "request-id", "limit", "util", "fs", "set-header"] }
 tower_governor = { version = "0.8", default-features = false, features = ["axum"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
@@ -35,6 +43,8 @@ http = "1"
 governor = "0.10"
 
 [dev-dependencies]
+tempfile = "3"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
 http-body-util = "0.1"
 adapters = { path = "../adapters" }
 

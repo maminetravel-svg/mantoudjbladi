@@ -1,0 +1,36 @@
+[package]
+name = "media"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# S3-compatible storage (Cloudflare R2, MinIO).
+s3 = ["dep:object_store", "dep:futures"]
+asm = ["ravif/asm"]
+
+[dependencies]
+async-trait = "0.1"
+blurhash = "0.2"
+bytes = "1"
+fast_image_resize = { version = "5", features = ["image"] }
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+object_store = { version = "0.12", features = ["aws"], optional = true }
+futures = { version = "0.3", optional = true }
+# `asm` (much faster AVIF) needs nasm at build time; enable it in the Docker image.
+ravif = { version = "0.11", default-features = false, features = ["threading"] }
+rgb = "0.8"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util"] }
+webp = "0.3"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "process"] }
+tempfile = "3"
+
+[lints]
+workspace = true

@@ -29,3 +29,7 @@ src-tauri/gen/android/app/build/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local media store
+server/var/
+var/

@@ -15,12 +15,17 @@ use utoipa::{IntoParams, ToSchema};
 use utoipa_axum::{router::OpenApiRouter, routes};
 use uuid::Uuid;
 
+use ::media::MediaStore;
+
 use crate::{
     AppState,
     error::{ApiError, ApiResult},
     extract::{ApiJson, AuthUser, Page, Pagination},
     facts,
-    routes::me::{LatLng, validate_place},
+    routes::{
+        me::{LatLng, validate_place},
+        media::{self, MediaRow, MediaView},
+    },
 };
 
 pub fn router() -> OpenApiRouter<AppState> {
@@ -186,6 +191,8 @@ pub struct ListingSummary {
     pub deal_type: Option<DealType>,
     /// Present when searching near a position.
     pub distance_km: Option<f64>,
+    /// First photo, if any.
+    pub cover: Option<MediaView>,
     #[schema(value_type = String, format = DateTime)]
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
@@ -206,6 +213,8 @@ pub struct Listing {
     pub description: String,
     pub location: Option<LatLng>,
     pub youtube_video_ids: Vec<String>,
+    /// Photos in display order; the first is the cover.
+    pub media: Vec<MediaView>,
     pub details: Details,
     pub rejection_reason: Option<String>,
     /// Who posted it. Phone numbers are shared only once a request is accepted.
@@ -235,11 +244,33 @@ struct SummaryRow {
     deal_type: Option<String>,
     distance_km: Option<f64>,
     created_at: OffsetDateTime,
+    cover_id: Option<Uuid>,
+    cover_key: Option<String>,
+    cover_w: Option<i32>,
+    cover_h: Option<i32>,
+    cover_blurhash: Option<String>,
+    cover_variants: Option<Value>,
 }
 
-impl From<SummaryRow> for ListingSummary {
-    fn from(r: SummaryRow) -> Self {
+impl SummaryRow {
+    fn into_summary(self, store: &dyn MediaStore) -> ListingSummary {
+        let r = self;
+        let cover = match (r.cover_id, r.cover_key, r.cover_variants) {
+            (Some(id), Some(storage_key), Some(variants)) => Some(
+                MediaRow {
+                    id,
+                    storage_key,
+                    width: r.cover_w.unwrap_or(0),
+                    height: r.cover_h.unwrap_or(0),
+                    blurhash: r.cover_blurhash,
+                    variants,
+                }
+                .view(store),
+            ),
+            _ => None,
+        };
         ListingSummary {
+            cover,
             id: r.id,
             kind: Kind::parse(&r.kind).expect("valid kind"),
             intent: Intent::parse(&r.intent).expect("valid intent"),
@@ -269,11 +300,13 @@ fn summary_select(near: &str) -> String {
                 c.crop_type_id, c.stage::text AS stage,
                 COALESCE(ld.deal_type, ed.deal_type)::text AS deal_type,
                 ST_Distance(l.location, {near}) / 1000 AS distance_km,
-                l.created_at
+                l.created_at, cm.id AS cover_id, cm.storage_key AS cover_key, cm.width AS cover_w,
+                cm.height AS cover_h, cm.blurhash AS cover_blurhash, cm.variants AS cover_variants
          FROM listings l
          LEFT JOIN crop_details c ON c.listing_id = l.id
          LEFT JOIN land_details ld ON ld.listing_id = l.id
-         LEFT JOIN equipment_details ed ON ed.listing_id = l.id"
+         LEFT JOIN equipment_details ed ON ed.listing_id = l.id
+         LEFT JOIN media cm ON cm.id = l.cover_media_id"
     )
 }
 
@@ -294,6 +327,9 @@ pub struct NewListing {
     /// Links to videos on the channel; up to 5.
     #[serde(default)]
     pub youtube_urls: Vec<String>,
+    /// Uploaded images (`POST /media/images`) in display order; up to 10.
+    #[serde(default)]
+    pub media_ids: Vec<Uuid>,
     /// For Crop Offers: the Farmer the crop belongs to. Defaults to the
     /// signed-in Farmer's own profile.
     pub farmer_id: Option<Uuid>,
@@ -453,6 +489,39 @@ async fn write_details(tx: &mut Transaction<'_, Postgres>, id: Uuid, d: &Details
     Ok(())
 }
 
+fn check_media_ids(ids: &[Uuid]) -> ApiResult<()> {
+    if ids.len() > 10 {
+        return Err(ApiError::field("media_ids", "too_many"));
+    }
+    let mut seen = std::collections::HashSet::new();
+    if !ids.iter().all(|id| seen.insert(id)) {
+        return Err(ApiError::field("media_ids", "duplicate"));
+    }
+    Ok(())
+}
+
+/// Replaces the Listing's photos; the first becomes the cover.
+async fn write_media(tx: &mut Transaction<'_, Postgres>, id: Uuid, ids: &[Uuid]) -> ApiResult<()> {
+    sqlx::query("DELETE FROM listing_media WHERE listing_id = $1")
+        .bind(id)
+        .execute(&mut **tx)
+        .await?;
+    sqlx::query(
+        "INSERT INTO listing_media (listing_id, media_id, position)
+         SELECT $1, m, (o - 1)::smallint FROM unnest($2::uuid[]) WITH ORDINALITY AS t(m, o)",
+    )
+    .bind(id)
+    .bind(ids)
+    .execute(&mut **tx)
+    .await?;
+    sqlx::query("UPDATE listings SET cover_media_id = $2 WHERE id = $1")
+        .bind(id)
+        .bind(ids.first())
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
 // ---------------------------------------------------------------- Loading
 
 async fn load(state: &AppState, user: &AuthUser, id: Uuid) -> ApiResult<(Listing, OffsetDateTime)> {
@@ -524,14 +593,26 @@ async fn load(state: &AppState, user: &AuthUser, id: Uuid) -> ApiResult<(Listing
         }
         None => None,
     };
+    let media: Vec<MediaView> = sqlx::query_as::<_, MediaRow>(
+        "SELECT m.id, m.storage_key, m.width, m.height, m.blurhash, m.variants
+         FROM listing_media lm JOIN media m ON m.id = lm.media_id
+         WHERE lm.listing_id = $1 ORDER BY lm.position",
+    )
+    .bind(id)
+    .fetch_all(&state.db)
+    .await?
+    .iter()
+    .map(|m| m.view(&*state.media))
+    .collect();
     let details: Details = serde_json::from_value(x.details)
         .map_err(|e| anyhow::anyhow!("listing {id} details: {e}"))?;
     Ok((
         Listing {
-            summary: row.into(),
+            summary: row.into_summary(&*state.media),
             description: x.description,
             location: x.lat.zip(x.lng).map(|(lat, lng)| LatLng { lat, lng }),
             youtube_video_ids: x.youtube_video_ids,
+            media,
             details,
             rejection_reason: x.rejection_reason,
             owner: PersonCard {
@@ -613,6 +694,7 @@ async fn create_listing(
     let title = validate_title(&body.title)?;
     let description = validate_description(&body.description)?;
     let videos = validate_videos(&body.youtube_urls)?;
+    check_media_ids(&body.media_ids)?;
     let price = validate_price(body.price)?;
     let loc = body.location.map(|l| l.validate("location")).transpose()?;
 
@@ -649,6 +731,8 @@ async fn create_listing(
     .execute(&mut *tx)
     .await?;
     write_details(&mut tx, id, &body.details).await?;
+    media::owned(&mut *tx, user.id, &body.media_ids, "media_ids").await?;
+    write_media(&mut tx, id, &body.media_ids).await?;
     tx.commit().await?;
     let (l, at) = load(&state, &user, id).await?;
     Ok(with_etag(StatusCode::CREATED, l, at))
@@ -799,7 +883,10 @@ async fn search_listings(
     b.push(" LIMIT ").push_bind(limit + 1);
 
     let rows: Vec<SummaryRow> = b.build_query_as().fetch_all(&state.db).await?;
-    let items: Vec<ListingSummary> = rows.into_iter().map(Into::into).collect();
+    let items: Vec<ListingSummary> = rows
+        .into_iter()
+        .map(|r| r.into_summary(&*state.media))
+        .collect();
     let mut page = Page::from_rows(items, limit, |l| l.id);
     if sort != Sort::Recent {
         page.next_cursor = None; // only the recent feed is paginated
@@ -839,7 +926,10 @@ async fn my_listings(
     .bind(limit + 1)
     .fetch_all(&state.db)
     .await?;
-    let items = rows.into_iter().map(Into::into).collect();
+    let items = rows
+        .into_iter()
+        .map(|r| r.into_summary(&*state.media))
+        .collect();
     Ok(Json(Page::from_rows(items, limit, |l: &ListingSummary| {
         l.id
     })))
@@ -931,6 +1021,8 @@ pub struct UpdateListing {
     pub price: Option<Option<Price>>,
     pub negotiable: Option<bool>,
     pub youtube_urls: Option<Vec<String>>,
+    /// Replaces the photos, in display order.
+    pub media_ids: Option<Vec<Uuid>>,
     /// Replaces all per-kind fields; `kind` must match the Listing.
     pub details: Option<Details>,
 }
@@ -1003,8 +1095,28 @@ async fn update_listing(
         validate_details(&mut tx, d).await?;
         write_details(&mut tx, id, d).await?;
     }
-    let needs_review =
-        title.is_some() || description.is_some() || videos.is_some() || body.details.is_some();
+    if let Some(ids) = &body.media_ids {
+        check_media_ids(ids)?;
+        // Photos already on the Listing may come from another manager.
+        let ok: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM media m WHERE m.id = ANY($1)
+               AND (m.owner_user_id = $2 OR EXISTS (SELECT 1 FROM listing_media lm WHERE lm.listing_id = $3 AND lm.media_id = m.id))",
+        )
+        .bind(ids)
+        .bind(user.id)
+        .bind(id)
+        .fetch_one(&mut *tx)
+        .await?;
+        if ok != ids.len() as i64 {
+            return Err(ApiError::field("media_ids", "unknown_media"));
+        }
+        write_media(&mut tx, id, ids).await?;
+    }
+    let needs_review = title.is_some()
+        || description.is_some()
+        || videos.is_some()
+        || body.details.is_some()
+        || body.media_ids.is_some();
 
     sqlx::query(
         "UPDATE listings SET

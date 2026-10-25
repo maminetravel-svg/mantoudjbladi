@@ -722,6 +722,25 @@ export interface paths {
     patch: operations['update_me']
     trace?: never
   }
+  '/v1/media/images': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Upload one image (`multipart/form-data`, field `file`): JPEG, PNG or WebP,
+     *     up to 15 MB and 40 megapixels. Returns its variant URLs; attach it to a
+     *     Listing with `media_ids`. Unattached uploads are deleted after a day. */
+    post: operations['upload_image']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/notifications': {
     parameters: {
       query?: never
@@ -889,6 +908,23 @@ export interface paths {
      *     Farmer (or the poster when there is no Farmer); the Listing side reviews
      *     the sender. */
     post: operations['create_review']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/videos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The channel's latest videos, newest first. Empty if no channel is configured. */
+    get: operations['list_videos']
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -1085,6 +1121,8 @@ export interface components {
       details: components['schemas']['Details']
       farmer?: components['schemas']['PersonCard'] | null
       location?: components['schemas']['LatLng'] | null
+      /** @description Photos in display order; the first is the cover. */
+      media: components['schemas']['MediaView'][]
       /** @description Who posted it. Phone numbers are shared only once a request is accepted. */
       owner: components['schemas']['PersonCard']
       rejection_reason?: string | null
@@ -1093,6 +1131,7 @@ export interface components {
     ListingSummary: {
       /** Format: int32 */
       commune_id?: number | null
+      cover?: components['schemas']['MediaView'] | null
       /** Format: date-time */
       created_at: string
       /** Format: int32 */
@@ -1155,6 +1194,23 @@ export interface components {
       /** Format: int32 */
       wilaya_code?: number | null
     }
+    /** @description An uploaded image. Use `blurhash` as a placeholder while variants load,
+     *     and `width`/`height` to reserve space. */
+    MediaView: {
+      blurhash?: string | null
+      /** @description 720 px. */
+      card: components['schemas']['VariantUrls']
+      /** @description 1600 px. */
+      full: components['schemas']['VariantUrls']
+      /** Format: int32 */
+      height: number
+      /** Format: uuid */
+      id: string
+      /** @description 320 px on the long edge. */
+      thumb: components['schemas']['VariantUrls']
+      /** Format: int32 */
+      width: number
+    }
     NewDevice: {
       app_version?: string | null
       fcm_token: string
@@ -1206,6 +1262,8 @@ export interface components {
       farmer_id?: string | null
       intent: components['schemas']['Intent']
       location?: components['schemas']['LatLng'] | null
+      /** @description Uploaded images (`POST /media/images`) in display order; up to 10. */
+      media_ids?: string[]
       negotiable?: boolean
       price?: components['schemas']['Price'] | null
       title: string
@@ -1344,6 +1402,7 @@ export interface components {
       items: {
         /** Format: int32 */
         commune_id?: number | null
+        cover?: components['schemas']['MediaView'] | null
         /** Format: date-time */
         created_at: string
         /** Format: int32 */
@@ -1595,6 +1654,8 @@ export interface components {
       description?: string | null
       details?: components['schemas']['Details'] | null
       location?: components['schemas']['LatLng'] | null
+      /** @description Replaces the photos, in display order. */
+      media_ids?: string[] | null
       negotiable?: boolean | null
       price?: components['schemas']['Price'] | null
       title?: string | null
@@ -1611,6 +1672,21 @@ export interface components {
       location?: components['schemas']['LatLng'] | null
       /** Format: int32 */
       wilaya_code?: number | null
+    }
+    VariantUrls: {
+      avif: string
+      /** Format: int32 */
+      height: number
+      webp: string
+      /** Format: int32 */
+      width: number
+    }
+    Video: {
+      id: string
+      /** @description RFC 3339. */
+      published: string
+      thumbnail: string
+      title: string
     }
     Wilaya: {
       /** Format: int32 */
@@ -3164,6 +3240,58 @@ export interface operations {
       }
     }
   }
+  upload_image: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Field `file`: the image */
+    requestBody?: {
+      content: {
+        'multipart/form-data': unknown
+      }
+    }
+    responses: {
+      /** @description Stored */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['MediaView']
+        }
+      }
+      /** @description `file_too_large` or `image_too_large` */
+      413: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `unsupported_format` (convert HEIC to JPEG on the device) */
+      415: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `file` field missing or unreadable */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   list_notifications: {
     parameters: {
       query?: {
@@ -3506,6 +3634,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  list_videos: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Videos */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Video'][]
         }
       }
     }

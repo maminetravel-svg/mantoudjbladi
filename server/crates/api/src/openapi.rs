@@ -1,7 +1,11 @@
+use std::time::Duration;
 use utoipa::{
     Modify, OpenApi,
     openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
 };
+
+use http::StatusCode;
+use tower_http::timeout::TimeoutLayer;
 use utoipa_axum::router::OpenApiRouter;
 
 use crate::{AppState, error::Problem, routes};
@@ -48,7 +52,14 @@ pub fn router(rate_limited: bool) -> OpenApiRouter<AppState> {
         .merge(routes::listings::router())
         .merge(routes::requests::router())
         .merge(routes::admin::router())
-        .merge(routes::inbox::router());
+        .merge(routes::inbox::router())
+        .merge(routes::videos::router())
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            Duration::from_secs(15),
+        ))
+        // Uploads set their own, longer timeout.
+        .merge(routes::media::router());
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/v1", v1)
 }
 

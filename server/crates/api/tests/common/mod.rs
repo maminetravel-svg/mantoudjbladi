@@ -10,6 +10,7 @@ use axum::{
     http::{Request, Response},
 };
 use http_body_util::BodyExt;
+use media::LocalDiskStore;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -18,6 +19,9 @@ pub struct TestApp {
     pub router: Router,
     pub db: PgPool,
     pub sms: FakeSms,
+    pub state: AppState,
+    /// Image variants land here; removed when the test ends.
+    pub media_dir: Arc<tempfile::TempDir>,
 }
 
 impl TestApp {
@@ -29,17 +33,26 @@ impl TestApp {
             .try_init();
         let config = Config::for_tests(String::new());
         let sms = FakeSms::default();
+        let media_dir = Arc::new(tempfile::tempdir().unwrap());
         let state = AppState {
             db: db.clone(),
             tokens: Tokens::new(&config.jwt_secret),
+            media: Arc::new(LocalDiskStore::new(
+                media_dir.path(),
+                &config.media.base_url,
+            )),
             config: Arc::new(config),
             sms: Arc::new(sms.clone()),
             google: Arc::new(FakeGoogle),
+            image_slots: Arc::new(tokio::sync::Semaphore::new(2)),
+            videos: Default::default(),
         };
         Self {
-            router: api::app(state),
+            router: api::app(state.clone()),
             db,
             sms,
+            state,
+            media_dir,
         }
     }
 

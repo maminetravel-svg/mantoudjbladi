@@ -9,3 +9,7 @@ publish = false
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# Image encoders are unusably slow unoptimized; optimize dependencies in dev and tests.
+[profile.dev.package."*"]
+opt-level = 2

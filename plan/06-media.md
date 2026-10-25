@@ -49,3 +49,9 @@ Daily job: delete media not referenced by any listing/user/catalog and older tha
 4. Optional: Cloudflare Images/transform later.
 
 **Acceptance:** uploading a 12 MP JPEG yields 6 files totalling < 400 KB, EXIF removed (verify with `exiftool`), served with immutable cache headers; MinIO test for S3Store passes; YouTube ID parser unit-tested with 10 URL shapes.
+
+## Implementation notes (as built)
+- No libvips on the build machine, so the pure-Rust path is used: `image` + `fast_image_resize` + `ravif` + `webp`. Measured on a 12 MP JPEG without rav1e assembly: 0.76 s, 186 MB peak RSS, 165 KB for all six files. Install `nasm` in the Docker build and enable `media/asm` for roughly 2-3x faster AVIF.
+- HEIC is rejected with `415 unsupported_format`; the app converts to JPEG before upload (6.3).
+- MinIO no longer publishes public images, so the S3 store is tested against `adobe/s3mock` (`S3_TEST_ENDPOINT=http://localhost:9010 cargo test -p media --features s3`).
+- Uploads have their own 120 s timeout; every other route keeps 15 s.
