@@ -15,6 +15,266 @@
     }
   ],
   "paths": {
+    "/v1/auth/google": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Sign in with Google. Every account needs a verified phone, so a new\nGoogle account must be linked through OTP first.",
+        "operationId": "google",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleSignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in, or a phone is needed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSignInResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`google_invalid`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Sign out this device.",
+        "operationId": "logout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/auth/onboarding": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Pick a role (once) and fill in the basic profile. Farmers get a Farmer\nprofile; Agents an Agent profile.",
+        "operationId": "onboarding",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Onboarding"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Profile complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`already_onboarded`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/auth/otp/request": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Send a 6-digit code by SMS. Always 202 for a valid number, whether or not\nan account exists.",
+        "operationId": "request_otp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Code sent"
+          },
+          "422": {
+            "description": "Invalid phone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`otp_cooldown` or `otp_hourly_limit`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/auth/otp/verify": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Check the code and sign in, creating the account on first use.",
+        "operationId": "verify_otp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`otp_invalid` or `otp_expired`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`google_already_linked`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`otp_locked` after too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Swap a refresh token for a new pair. Reusing an already-rotated token\nrevokes every session in its family (likely theft).",
+        "operationId": "refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "New tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`refresh_invalid` or `refresh_reused`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
     "/v1/geo/wilayas": {
       "get": {
         "tags": ["geo"],
@@ -92,6 +352,107 @@
         },
         "security": [{}]
       }
+    },
+    "/v1/me": {
+      "get": {
+        "tags": ["me"],
+        "summary": "The signed-in user.",
+        "operationId": "get_me",
+        "responses": {
+          "200": {
+            "description": "Current user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["me"],
+        "summary": "Delete the account (required by Play Store policy). Signs out every\ndevice; data is purged after 30 days, and signing in again before then\nrestores the account.",
+        "operationId": "delete_me",
+        "responses": {
+          "204": {
+            "description": "Account scheduled for deletion"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": ["me"],
+        "summary": "Update profile fields. Role cannot be changed here.",
+        "operationId": "update_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -124,6 +485,164 @@
           }
         }
       },
+      "GoogleSignIn": {
+        "type": "object",
+        "required": ["id_token"],
+        "properties": {
+          "device_id": {
+            "type": ["string", "null"]
+          },
+          "id_token": {
+            "type": "string",
+            "description": "ID token from Android Credential Manager."
+          }
+        }
+      },
+      "GoogleSignInResult": {
+        "type": "object",
+        "required": ["needs_phone"],
+        "properties": {
+          "needs_phone": {
+            "type": "boolean",
+            "description": "True when no account is linked yet: verify a phone by OTP and pass the\nsame `id_token` as `google_id_token` to `/auth/otp/verify`."
+          },
+          "session": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Session"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LatLng": {
+        "type": "object",
+        "required": ["lat", "lng"],
+        "properties": {
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lng": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": ["id", "phone", "locale", "is_admin", "admin_level", "has_google"],
+        "properties": {
+          "admin_level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "display_name": {
+            "type": ["string", "null"]
+          },
+          "has_google": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_admin": {
+            "type": "boolean"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wilaya_code": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          }
+        }
+      },
+      "Onboarding": {
+        "type": "object",
+        "required": ["role", "display_name", "wilaya_code"],
+        "properties": {
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "wilaya_code": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "OtpRequest": {
+        "type": "object",
+        "required": ["phone"],
+        "properties": {
+          "locale": {
+            "type": ["string", "null"],
+            "description": "Language of the SMS, `ar` (default) or `fr`."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Algerian mobile number in any common format, e.g. `0550 12 34 56`."
+          }
+        }
+      },
+      "OtpVerify": {
+        "type": "object",
+        "required": ["phone", "code"],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "device_id": {
+            "type": ["string", "null"],
+            "description": "Stable per-install ID, used to list and revoke sessions."
+          },
+          "google_id_token": {
+            "type": ["string", "null"],
+            "description": "When finishing a Google sign-in that needed a phone, links that Google account."
+          },
+          "phone": {
+            "type": "string"
+          }
+        }
+      },
       "Problem": {
         "type": "object",
         "required": ["code", "title", "status"],
@@ -152,6 +671,74 @@
           }
         }
       },
+      "RefreshRequest": {
+        "type": "object",
+        "required": ["refresh_token"],
+        "properties": {
+          "refresh_token": {
+            "type": "string"
+          }
+        }
+      },
+      "Role": {
+        "type": "string",
+        "description": "The role a user picks at onboarding. Admin is a flag, not a role.",
+        "enum": ["farmer", "agent", "buyer"]
+      },
+      "Session": {
+        "type": "object",
+        "required": ["access_token", "refresh_token", "expires_in", "needs_onboarding", "user"],
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Access token lifetime in seconds."
+          },
+          "needs_onboarding": {
+            "type": "boolean",
+            "description": "True until the user has picked a role in onboarding."
+          },
+          "refresh_token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Me"
+          }
+        }
+      },
+      "UpdateMe": {
+        "type": "object",
+        "properties": {
+          "commune_id": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          },
+          "display_name": {
+            "type": ["string", "null"]
+          },
+          "locale": {
+            "type": ["string", "null"],
+            "description": "`ar` or `fr`."
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LatLng"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wilaya_code": {
+            "type": ["integer", "null"],
+            "format": "int32"
+          }
+        }
+      },
       "Wilaya": {
         "type": "object",
         "required": ["code", "name_ar", "name_fr"],
@@ -167,6 +754,13 @@
             "type": "string"
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

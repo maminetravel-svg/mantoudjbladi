@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use anyhow::Context;
 use api::{AppEnv, AppState, Config};
 use tracing_subscriber::{EnvFilter, fmt};
@@ -22,10 +20,7 @@ async fn main() -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(&config.bind_addr).await?;
     tracing::info!(addr = %config.bind_addr, env = ?config.env, "listening");
 
-    let state = AppState {
-        db,
-        config: Arc::new(config),
-    };
+    let state = AppState::from_config(db, config);
     axum::serve(
         listener,
         api::app(state).into_make_service_with_connect_info::<std::net::SocketAddr>(),

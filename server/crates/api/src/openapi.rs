@@ -1,4 +1,7 @@
-use utoipa::OpenApi;
+use utoipa::{
+    Modify, OpenApi,
+    openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme},
+};
 use utoipa_axum::router::OpenApiRouter;
 
 use crate::{AppState, error::Problem, routes};
@@ -7,18 +10,44 @@ use crate::{AppState, error::Problem, routes};
 #[openapi(
     info(title = "Mantoudj Bladi API", version = "1", license(name = "Proprietary", identifier = "LicenseRef-Proprietary")),
     servers((url = "/")),
-    components(schemas(Problem))
+    components(schemas(Problem)),
+    modifiers(&BearerAuth),
 )]
 struct ApiDoc;
 
-/// All documented `/v1` routes.
-pub fn router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/v1", routes::geo::router())
+struct BearerAuth;
+
+impl Modify for BearerAuth {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        let components = openapi.components.get_or_insert_with(Default::default);
+        components.add_security_scheme(
+            "bearer",
+            SecurityScheme::Http(
+                HttpBuilder::new()
+                    .scheme(HttpAuthScheme::Bearer)
+                    .bearer_format("JWT")
+                    .build(),
+            ),
+        );
+    }
+}
+
+/// All documented `/v1` routes. `rate_limited` adds the tight per-IP limit on sign-in.
+pub fn router(rate_limited: bool) -> OpenApiRouter<AppState> {
+    let mut auth = routes::auth::router();
+    if rate_limited {
+        auth = auth.layer(routes::rate_limit::auth());
+    }
+    let v1 = OpenApiRouter::new()
+        .merge(routes::geo::router())
+        .merge(auth)
+        .merge(routes::me::router());
+    OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/v1", v1)
 }
 
 /// The OpenAPI document as pretty JSON (used by `just gen-api`).
 pub fn spec_json() -> String {
-    router()
+    router(false)
         .into_openapi()
         .to_pretty_json()
         .expect("openapi serializes")

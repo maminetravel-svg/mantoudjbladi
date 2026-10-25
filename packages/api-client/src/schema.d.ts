@@ -4,6 +4,112 @@
  */
 
 export interface paths {
+  '/v1/auth/google': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Sign in with Google. Every account needs a verified phone, so a new
+     *     Google account must be linked through OTP first. */
+    post: operations['google']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/auth/logout': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Sign out this device. */
+    post: operations['logout']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/auth/onboarding': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Pick a role (once) and fill in the basic profile. Farmers get a Farmer
+     *     profile; Agents an Agent profile. */
+    post: operations['onboarding']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/auth/otp/request': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Send a 6-digit code by SMS. Always 202 for a valid number, whether or not
+     *     an account exists. */
+    post: operations['request_otp']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/auth/otp/verify': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Check the code and sign in, creating the account on first use. */
+    post: operations['verify_otp']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/v1/auth/refresh': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Swap a refresh token for a new pair. Reusing an already-rotated token
+     *     revokes every session in its family (likely theft). */
+    post: operations['refresh']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/geo/wilayas': {
     parameters: {
       query?: never
@@ -38,6 +144,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/me': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The signed-in user. */
+    get: operations['get_me']
+    put?: never
+    post?: never
+    /** Delete the account (required by Play Store policy). Signs out every
+     *     device; data is purged after 30 days, and signing in again before then
+     *     restores the account. */
+    delete: operations['delete_me']
+    options?: never
+    head?: never
+    /** Update profile fields. Role cannot be changed here. */
+    patch: operations['update_me']
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -52,6 +179,62 @@ export interface components {
       code: string
       field: string
     }
+    GoogleSignIn: {
+      device_id?: string | null
+      /** @description ID token from Android Credential Manager. */
+      id_token: string
+    }
+    GoogleSignInResult: {
+      /** @description True when no account is linked yet: verify a phone by OTP and pass the
+       *     same `id_token` as `google_id_token` to `/auth/otp/verify`. */
+      needs_phone: boolean
+      session?: components['schemas']['Session'] | null
+    }
+    LatLng: {
+      /** Format: double */
+      lat: number
+      /** Format: double */
+      lng: number
+    }
+    Me: {
+      /** Format: int32 */
+      admin_level: number
+      /** Format: int32 */
+      commune_id?: number | null
+      display_name?: string | null
+      has_google: boolean
+      /** Format: uuid */
+      id: string
+      is_admin: boolean
+      locale: string
+      phone: string
+      role?: components['schemas']['Role'] | null
+      /** Format: int32 */
+      wilaya_code?: number | null
+    }
+    Onboarding: {
+      /** Format: int32 */
+      commune_id?: number | null
+      display_name: string
+      location?: components['schemas']['LatLng'] | null
+      role: components['schemas']['Role']
+      /** Format: int32 */
+      wilaya_code: number
+    }
+    OtpRequest: {
+      /** @description Language of the SMS, `ar` (default) or `fr`. */
+      locale?: string | null
+      /** @description Algerian mobile number in any common format, e.g. `0550 12 34 56`. */
+      phone: string
+    }
+    OtpVerify: {
+      code: string
+      /** @description Stable per-install ID, used to list and revoke sessions. */
+      device_id?: string | null
+      /** @description When finishing a Google sign-in that needed a phone, links that Google account. */
+      google_id_token?: string | null
+      phone: string
+    }
     Problem: {
       /** @description Stable machine-readable error code, e.g. `validation_failed`. */
       code: string
@@ -61,6 +244,36 @@ export interface components {
       /** Format: int32 */
       status: number
       title: string
+    }
+    RefreshRequest: {
+      refresh_token: string
+    }
+    /**
+     * @description The role a user picks at onboarding. Admin is a flag, not a role.
+     * @enum {string}
+     */
+    Role: 'farmer' | 'agent' | 'buyer'
+    Session: {
+      access_token: string
+      /**
+       * Format: int64
+       * @description Access token lifetime in seconds.
+       */
+      expires_in: number
+      /** @description True until the user has picked a role in onboarding. */
+      needs_onboarding: boolean
+      refresh_token: string
+      user: components['schemas']['Me']
+    }
+    UpdateMe: {
+      /** Format: int32 */
+      commune_id?: number | null
+      display_name?: string | null
+      /** @description `ar` or `fr`. */
+      locale?: string | null
+      location?: components['schemas']['LatLng'] | null
+      /** Format: int32 */
+      wilaya_code?: number | null
     }
     Wilaya: {
       /** Format: int32 */
@@ -77,6 +290,227 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  google: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoogleSignIn']
+      }
+    }
+    responses: {
+      /** @description Signed in, or a phone is needed */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GoogleSignInResult']
+        }
+      }
+      /** @description `google_invalid` */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  logout: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest']
+      }
+    }
+    responses: {
+      /** @description Signed out */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+    }
+  }
+  onboarding: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Onboarding']
+      }
+    }
+    responses: {
+      /** @description Profile complete */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description `already_onboarded` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description Invalid input */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  request_otp: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OtpRequest']
+      }
+    }
+    responses: {
+      /** @description Code sent */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Invalid phone */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `otp_cooldown` or `otp_hourly_limit` */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  verify_otp: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OtpVerify']
+      }
+    }
+    responses: {
+      /** @description Signed in */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Session']
+        }
+      }
+      /** @description `otp_invalid` or `otp_expired` */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `google_already_linked` */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `otp_locked` after too many attempts */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  refresh: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest']
+      }
+    }
+    responses: {
+      /** @description New tokens */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Session']
+        }
+      }
+      /** @description `refresh_invalid` or `refresh_reused` */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   list_wilayas: {
     parameters: {
       query?: never
@@ -128,6 +562,95 @@ export interface operations {
         }
       }
       /** @description Invalid wilaya code */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  get_me: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Current user */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  delete_me: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Account scheduled for deletion */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  update_me: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateMe']
+      }
+    }
+    responses: {
+      /** @description Updated user */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Me']
+        }
+      }
+      /** @description Invalid input */
       422: {
         headers: {
           [name: string]: unknown

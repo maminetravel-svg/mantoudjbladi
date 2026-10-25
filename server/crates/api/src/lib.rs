@@ -1,5 +1,6 @@
 //! HTTP API: router, middleware, OpenAPI.
 
+pub mod auth;
 pub mod config;
 pub mod error;
 pub mod extract;
@@ -26,7 +27,8 @@ const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 /// Builds the full application router with all middleware.
 pub fn app(state: AppState) -> Router {
-    let (router, api) = openapi::router().split_for_parts();
+    let rate_limited = state.config.env != AppEnv::Test;
+    let (router, api) = openapi::router(rate_limited).split_for_parts();
     let api_json = api.clone();
 
     let mut router = router
@@ -41,7 +43,6 @@ pub fn app(state: AppState) -> Router {
         router = router.merge(utoipa_scalar::Scalar::with_url("/docs", api));
     }
 
-    let rate_limited = state.config.env != AppEnv::Test;
     let cors = cors_layer(&state.config);
 
     let router = router

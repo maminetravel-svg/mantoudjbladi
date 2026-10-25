@@ -39,6 +39,9 @@ pub enum ApiError {
     Forbidden,
     #[error("conflict: {0}")]
     Conflict(&'static str),
+    /// Any other status with a specific error code, e.g. `429 otp_cooldown`.
+    #[error("{1}")]
+    Status(StatusCode, &'static str),
     #[error(transparent)]
     Database(#[from] sqlx::Error),
     #[error(transparent)]
@@ -72,6 +75,12 @@ impl ApiError {
             ),
             Self::Forbidden => (StatusCode::FORBIDDEN, "forbidden", "Forbidden", vec![]),
             Self::Conflict(code) => (StatusCode::CONFLICT, code, "Conflict", vec![]),
+            Self::Status(status, code) => (
+                status,
+                code,
+                status.canonical_reason().unwrap_or("Error"),
+                vec![],
+            ),
             Self::Database(sqlx::Error::RowNotFound) => {
                 (StatusCode::NOT_FOUND, "not_found", "Not found", vec![])
             }
