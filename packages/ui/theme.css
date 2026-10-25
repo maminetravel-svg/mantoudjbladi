@@ -95,7 +95,7 @@
   --color-on-accent: var(--color-soil-950);
   --color-success: oklch(0.5 0.12 150);
   --color-success-soft: oklch(0.95 0.05 150);
-  --color-warning: oklch(0.55 0.13 65);
+  --color-warning: oklch(0.52 0.12 62);
   --color-warning-soft: oklch(0.96 0.06 85);
   --color-danger: oklch(0.52 0.19 27);
   --color-danger-soft: oklch(0.96 0.03 27);
