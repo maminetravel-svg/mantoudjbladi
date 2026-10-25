@@ -18,7 +18,7 @@ Goal: a clean monorepo where the old code is quarantined in `legacy/` and the ne
 
 ## 1.2 Workspace tooling
 **Steps**
-1. Root `package.json` (private) + `pnpm-workspace.yaml` listing `apps/*`, `packages/*`. Node 22 LTS via `.nvmrc`; `packageManager` field pins pnpm.
+1. Root `package.json` (private) + `workspaces` in package.json listing `apps/*`, `packages/*`; `engines.bun` pins the bun version.
 2. `server/Cargo.toml` workspace with members under `crates/`; `rust-toolchain.toml` pins stable; `edition = "2024"`.
 3. `justfile` recipes: `dev` (db + api + mobile dev), `test`, `lint`, `fmt`, `gen-api`, `db-reset`, `apk`, `web-build`.
 4. Formatting/lint: Prettier + `prettier-plugin-svelte` + `prettier-plugin-tailwindcss`; ESLint flat config with `eslint-plugin-svelte`; `cargo fmt`, `cargo clippy -- -D warnings`.

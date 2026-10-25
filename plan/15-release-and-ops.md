@@ -17,7 +17,7 @@ Jobs on PR: `rust` (fmt, clippy, nextest with postgis service), `api-contract` (
 
 ## 15.4 Android build & signing
 - Release keystore generated once, stored **only** in GitHub secrets (base64) + offline backup; never in repo. Debug keystore may stay committed (legacy commit `29616a9`) to keep a stable debug SHA-1 for Google sign-in — document in ADR.
-- `pnpm tauri android build --apk --target aarch64 armv7` → sign with `apksigner` (v2+v3 schemes) → SHA-256.
+- `bun tauri android build --apk --target aarch64 armv7` → sign with `apksigner` (v2+v3 schemes) → SHA-256.
 - Version: `versionCode` = monotonically increasing integer from CI run number or tag; `versionName` = semver.
 - Upload: CI calls `POST /v1/admin/releases` (multipart, admin service token) which stores APK under `/apk/` and inserts `app_releases`.
 - Later for Play Store: `--aab` build, Play App Signing, `targetSdk` per Play policy.

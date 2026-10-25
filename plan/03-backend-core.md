@@ -30,7 +30,7 @@ api/src/
 
 ## 3.4 OpenAPI → TypeScript
 - `cargo run -p api -- --print-openapi > packages/api-client/openapi.json`.
-- `pnpm --filter api-client gen` runs `openapi-typescript` → `schema.d.ts`; client is `openapi-fetch` typed with it.
+- `bun run --filter api-client gen` runs `openapi-typescript` → `schema.d.ts`; client is `openapi-fetch` typed with it.
 - `just gen-api` does both; CI job `api-contract` runs it and `git diff --exit-code`.
 
 ## 3.5 Testing harness

@@ -4,3 +4,4 @@ docs/
 server/
 pnpm-lock.yaml
 *.md
+bun.lock

@@ -12,13 +12,22 @@ db-down:
     docker compose -f infra/docker-compose.dev.yml down
 
 fmt:
-    pnpm fmt
+    bun run fmt
     cd server && cargo fmt
 
 lint:
-    pnpm lint
+    bun run lint
     cd server && cargo fmt --check && cargo clippy --all-targets -- -D warnings
 
 test:
-    pnpm test
+    bun run test
     cd server && cargo test
+
+# run migrations + seed reference data (idempotent)
+seed:
+    cd server && cargo run -q -p db --bin seed
+
+# drop and recreate the dev database, then seed
+db-reset: db-up
+    docker compose -f infra/docker-compose.dev.yml exec -T postgres psql -q -U mfb -d postgres -c "DROP DATABASE IF EXISTS mfb WITH (FORCE)" -c "CREATE DATABASE mfb"
+    just seed

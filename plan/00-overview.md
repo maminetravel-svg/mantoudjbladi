@@ -75,7 +75,7 @@ Storage of images sits behind a `MediaStore` trait so moving to Cloudflare R2 + 
 └── AGENTS.md                # rules for AI agents working in the repo
 ```
 
-Tooling: **pnpm workspaces** for JS, **Cargo workspace** for Rust, **just** (`justfile`) as the single
+Tooling: **bun workspaces** for JS, **Cargo workspace** for Rust, **just** (`justfile`) as the single
 command runner (`just dev`, `just test`, `just gen-api`, `just apk`).
 
 ## Cross-cutting conventions (every task must respect these)

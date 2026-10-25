@@ -1,9 +1,9 @@
 # 08 — Frontend foundation: Tauri v2 + SvelteKit + Tailwind v4
 
 ## 8.1 Scaffold `apps/mobile`
-1. `pnpm create svelte` (SvelteKit, TypeScript, Svelte 5) → `@sveltejs/adapter-static` with `fallback: 'index.html'`; in `src/routes/+layout.ts`: `export const ssr = false; export const prerender = false;`.
-2. `pnpm tauri init` then `pnpm tauri android init`. `tauri.conf.json`: `identifier: "dz.mantoudjbladi.app"` (decide final ID now — it can't change after Play Store release), `devUrl: http://localhost:5173`, `frontendDist: ../build`.
-3. Vite: `server.host` = `TAURI_DEV_HOST` for device dev (`pnpm tauri android dev`).
+1. `bunx sv create` (SvelteKit, TypeScript, Svelte 5) → `@sveltejs/adapter-static` with `fallback: 'index.html'`; in `src/routes/+layout.ts`: `export const ssr = false; export const prerender = false;`.
+2. `bun tauri init` then `bun tauri android init`. `tauri.conf.json`: `identifier: "dz.mantoudjbladi.app"` (decide final ID now — it can't change after Play Store release), `devUrl: http://localhost:5173`, `frontendDist: ../build`.
+3. Vite: `server.host` = `TAURI_DEV_HOST` for device dev (`bun tauri android dev`).
 4. Android: `minSdk 24`, target latest; enable R8 minify; ABI splits (arm64-v8a, armeabi-v7a) to shrink APK; the universal APK is offered as fallback.
 5. Capabilities (`src-tauri/capabilities/default.json`): grant only the permissions of the plugins below (least privilege). API calls use plain `fetch` from the webview with CORS — no `http` plugin.
 6. Plugins: `tauri-plugin-sql` (sqlite), `tauri-plugin-geolocation`, `tauri-plugin-opener`, `tauri-plugin-deep-link`, `tauri-plugin-os`, `tauri-plugin-store`, `tauri-plugin-haptics`, push (13).
@@ -32,4 +32,4 @@ Route groups: `(auth)/login`, `(auth)/verify`, `(auth)/onboarding`, `(app)/…` 
 - Fonts self-hosted, subset (Arabic + Latin), `font-display: swap`, preload the regular weight only.
 - Budget check in CI: `vite build` + `size-limit` on `build/_app/immutable/entry/*`.
 
-**Acceptance:** `pnpm tauri android dev` runs on an emulator and a real device; Arabic page renders RTL with correct font; login screen calls the real API; cold start to interactive < 1.5 s on a mid-range device (record with `adb shell am start -W`).
+**Acceptance:** `bun tauri android dev` runs on an emulator and a real device; Arabic page renders RTL with correct font; login screen calls the real API; cold start to interactive < 1.5 s on a mid-range device (record with `adb shell am start -W`).
