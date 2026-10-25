@@ -4,6 +4,8 @@ pub mod auth;
 pub mod config;
 pub mod error;
 pub mod extract;
+pub mod facts;
+pub mod notify;
 pub mod openapi;
 pub mod routes;
 pub mod state;

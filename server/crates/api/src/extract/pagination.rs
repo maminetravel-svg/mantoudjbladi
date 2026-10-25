@@ -19,6 +19,14 @@ impl Pagination {
     pub fn limit(&self) -> i64 {
         self.limit.unwrap_or(DEFAULT_LIMIT)
     }
+
+    /// Cursor for keyset pagination over UUIDv7 ids (newest first).
+    pub fn cursor_id(&self) -> Result<Option<uuid::Uuid>, ApiError> {
+        self.cursor
+            .as_deref()
+            .map(|c| c.parse().map_err(|_| ApiError::field("cursor", "invalid")))
+            .transpose()
+    }
 }
 
 impl<S: Send + Sync> FromRequestParts<S> for Pagination {
@@ -35,6 +43,22 @@ impl<S: Send + Sync> FromRequestParts<S> for Pagination {
             return Err(ApiError::field("limit", "out_of_range"));
         }
         Ok(p)
+    }
+}
+
+impl<T> Page<T> {
+    /// Builds a page from `limit + 1` fetched rows, using `id` for the cursor.
+    pub fn from_rows(mut rows: Vec<T>, limit: i64, id: impl Fn(&T) -> uuid::Uuid) -> Self {
+        let next_cursor = if rows.len() as i64 > limit {
+            rows.truncate(limit as usize);
+            rows.last().map(|r| id(r).to_string())
+        } else {
+            None
+        };
+        Page {
+            items: rows,
+            next_cursor,
+        }
     }
 }
 

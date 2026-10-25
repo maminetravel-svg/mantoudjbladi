@@ -442,14 +442,27 @@ async fn onboarding(
                 .await?;
         }
         Role::Farmer => {
-            sqlx::query(
-                "INSERT INTO farmer_profiles (id, user_id, display_name, phone, wilaya_code, commune_id, location)
-                 SELECT $1, id, display_name, phone, wilaya_code, commune_id, location FROM users WHERE id = $2",
+            // An Agent may already have registered this Farmer by phone: the
+            // verified phone proves it is theirs, so claim that profile.
+            let claimed = sqlx::query(
+                "UPDATE farmer_profiles SET user_id = $1
+                 WHERE id = (SELECT id FROM farmer_profiles
+                             WHERE user_id IS NULL AND phone = (SELECT phone FROM users WHERE id = $1)
+                             ORDER BY created_at LIMIT 1)",
             )
-            .bind(Uuid::now_v7())
             .bind(user.id)
             .execute(&mut *tx)
             .await?;
+            if claimed.rows_affected() == 0 {
+                sqlx::query(
+                    "INSERT INTO farmer_profiles (id, user_id, display_name, phone, wilaya_code, commune_id, location)
+                     SELECT $1, id, display_name, phone, wilaya_code, commune_id, location FROM users WHERE id = $2",
+                )
+                .bind(Uuid::now_v7())
+                .bind(user.id)
+                .execute(&mut *tx)
+                .await?;
+            }
         }
         Role::Buyer => {}
     }
