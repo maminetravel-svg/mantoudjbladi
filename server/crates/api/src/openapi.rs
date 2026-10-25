@@ -45,7 +45,8 @@ pub fn router(rate_limited: bool) -> OpenApiRouter<AppState> {
         .merge(routes::catalog::router())
         .merge(routes::farmers::router())
         .merge(routes::mandates::router())
-        .merge(routes::listings::router());
+        .merge(routes::listings::router())
+        .merge(routes::requests::router());
     OpenApiRouter::with_openapi(ApiDoc::openapi()).nest("/v1", v1)
 }
 

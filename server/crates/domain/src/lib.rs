@@ -3,6 +3,7 @@
 pub mod mandate;
 pub mod phone;
 pub mod policy;
+pub mod request;
 pub mod role;
 pub mod youtube;
 

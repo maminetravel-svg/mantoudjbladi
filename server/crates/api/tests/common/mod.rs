@@ -22,6 +22,11 @@ pub struct TestApp {
 
 impl TestApp {
     pub fn new(db: PgPool) -> Self {
+        // Show server-side errors in failing tests (`cargo test -- --nocapture`).
+        let _ = tracing_subscriber::fmt()
+            .with_test_writer()
+            .with_env_filter("api=error")
+            .try_init();
         let config = Config::for_tests(String::new());
         let sms = FakeSms::default();
         let state = AppState {
