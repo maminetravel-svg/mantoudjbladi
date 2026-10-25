@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use adapters::{
+    ai::{AiProvider, ClaudeProvider, GeminiProvider, OpenAiCompatProvider},
     google::{GoogleJwksVerifier, GoogleVerifier},
     sms::{ConsoleSms, HttpGatewaySms, SmsSender},
 };
@@ -8,7 +9,11 @@ use media::{LocalDiskStore, MediaStore};
 use sqlx::PgPool;
 use tokio::sync::Semaphore;
 
-use crate::{Config, auth::Tokens, config::SmsProvider};
+use crate::{
+    Config,
+    auth::Tokens,
+    config::{AiProviderConfig, SmsProvider},
+};
 
 #[derive(Clone)]
 pub struct AppState {
@@ -21,6 +26,8 @@ pub struct AppState {
     /// Bounds concurrent image processing to the CPU count.
     pub image_slots: Arc<Semaphore>,
     pub videos: crate::routes::videos::Cache,
+    /// `None` when the assistant is switched off.
+    pub ai: Option<Arc<dyn AiProvider>>,
 }
 
 impl AppState {
@@ -34,6 +41,7 @@ impl AppState {
         };
         let google = Arc::new(GoogleJwksVerifier::new(config.google_client_ids.clone()));
         let media = media_store(&config)?;
+        let config_ai = config.ai.provider.clone();
         Ok(Self {
             db,
             tokens: Tokens::new(&config.jwt_secret),
@@ -43,6 +51,7 @@ impl AppState {
             media,
             image_slots: Arc::new(Semaphore::new(cpu_slots())),
             videos: Default::default(),
+            ai: ai_provider(&config_ai),
         })
     }
 }
@@ -66,4 +75,23 @@ fn media_store(config: &Config) -> anyhow::Result<Arc<dyn MediaStore>> {
         #[cfg(not(feature = "s3"))]
         Some(_) => anyhow::bail!("MEDIA_STORE=s3 needs the api built with `--features s3`"),
     }
+}
+
+fn ai_provider(c: &AiProviderConfig) -> Option<Arc<dyn AiProvider>> {
+    Some(match c.clone() {
+        AiProviderConfig::None => return None,
+        AiProviderConfig::Claude {
+            api_key,
+            model,
+            effort,
+        } => Arc::new(ClaudeProvider::new(api_key, model, effort)),
+        AiProviderConfig::Gemini { api_key, model } => {
+            Arc::new(GeminiProvider::new(api_key, model))
+        }
+        AiProviderConfig::OpenAiCompat {
+            base_url,
+            api_key,
+            model,
+        } => Arc::new(OpenAiCompatProvider::new(base_url, api_key, model)),
+    })
 }

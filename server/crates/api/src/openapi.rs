@@ -54,6 +54,7 @@ pub fn router(rate_limited: bool) -> OpenApiRouter<AppState> {
         .merge(routes::admin::router())
         .merge(routes::inbox::router())
         .merge(routes::videos::router())
+        .merge(routes::ai::router())
         .layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
             Duration::from_secs(15),

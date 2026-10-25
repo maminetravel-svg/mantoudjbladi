@@ -18,6 +18,7 @@ pub enum StoreError {
 #[async_trait]
 pub trait MediaStore: Send + Sync {
     async fn put(&self, key: &str, bytes: Bytes, content_type: &str) -> Result<(), StoreError>;
+    async fn get(&self, key: &str) -> Result<Bytes, StoreError>;
     /// Deletes every object under `prefix` (one image's variants).
     async fn delete_prefix(&self, prefix: &str) -> Result<(), StoreError>;
     fn public_url(&self, key: &str) -> String;
@@ -73,6 +74,11 @@ impl MediaStore for LocalDiskStore {
         tokio::fs::write(&tmp, &bytes).await?;
         tokio::fs::rename(&tmp, &path).await?;
         Ok(())
+    }
+
+    async fn get(&self, key: &str) -> Result<Bytes, StoreError> {
+        check_key(key)?;
+        Ok(Bytes::from(tokio::fs::read(self.root.join(key)).await?))
     }
 
     async fn delete_prefix(&self, prefix: &str) -> Result<(), StoreError> {
@@ -149,6 +155,18 @@ mod s3 {
                 .await
                 .map_err(|e| StoreError::Backend(e.to_string()))?;
             Ok(())
+        }
+
+        async fn get(&self, key: &str) -> Result<Bytes, StoreError> {
+            check_key(key)?;
+            let r = self
+                .inner
+                .get(&ObjPath::from(key))
+                .await
+                .map_err(|e| StoreError::Backend(e.to_string()))?;
+            r.bytes()
+                .await
+                .map_err(|e| StoreError::Backend(e.to_string()))
         }
 
         async fn delete_prefix(&self, prefix: &str) -> Result<(), StoreError> {

@@ -32,6 +32,34 @@ pub struct Config {
     pub media: MediaConfig,
     /// Official channel whose latest videos the app lists.
     pub youtube_channel_id: Option<String>,
+    pub ai: AiConfig,
+}
+
+#[derive(Clone, Debug)]
+pub enum AiProviderConfig {
+    /// Assistant switched off (503 `ai_disabled`).
+    None,
+    Claude {
+        api_key: String,
+        model: Option<String>,
+        effort: Option<String>,
+    },
+    Gemini {
+        api_key: String,
+        model: String,
+    },
+    OpenAiCompat {
+        base_url: String,
+        api_key: String,
+        model: String,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub struct AiConfig {
+    pub provider: AiProviderConfig,
+    /// Messages per user per day (UTC).
+    pub daily_quota: i64,
 }
 
 #[derive(Clone, Debug)]
@@ -143,6 +171,7 @@ impl Config {
             youtube_channel_id: std::env::var("YOUTUBE_CHANNEL_ID")
                 .ok()
                 .filter(|s| !s.is_empty()),
+            ai: ai_from_env()?,
         })
     }
 
@@ -161,6 +190,42 @@ impl Config {
                 s3: None,
             },
             youtube_channel_id: None,
+            ai: AiConfig {
+                provider: AiProviderConfig::None,
+                daily_quota: 30,
+            },
         }
     }
+}
+
+fn ai_from_env() -> Result<AiConfig> {
+    let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+    let need = |k: &str| var(k).with_context(|| format!("{k} is not set"));
+    let provider = match var("AI_PROVIDER").as_deref().unwrap_or("none") {
+        "none" => AiProviderConfig::None,
+        "claude" => AiProviderConfig::Claude {
+            api_key: need("AI_API_KEY")?,
+            model: var("AI_MODEL"),
+            effort: var("AI_EFFORT"),
+        },
+        "gemini" => AiProviderConfig::Gemini {
+            api_key: need("AI_API_KEY")?,
+            model: need("AI_MODEL")?,
+        },
+        "openai_compat" => AiProviderConfig::OpenAiCompat {
+            base_url: need("AI_BASE_URL")?,
+            api_key: need("AI_API_KEY")?,
+            model: need("AI_MODEL")?,
+        },
+        other => bail!("AI_PROVIDER must be none|claude|gemini|openai_compat, got {other:?}"),
+    };
+    let daily_quota = var("AI_DAILY_QUOTA")
+        .map(|q| q.parse())
+        .transpose()
+        .context("AI_DAILY_QUOTA")?
+        .unwrap_or(30);
+    Ok(AiConfig {
+        provider,
+        daily_quota,
+    })
 }

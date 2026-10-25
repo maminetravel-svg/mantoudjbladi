@@ -226,6 +226,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/v1/ai/chat': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Ask the farming assistant. Streams Server-Sent Events:
+     *     `delta` `{"text": "..."}` (append to the answer), then one of
+     *     `done` `{"input_tokens", "output_tokens", "remaining_today"}`,
+     *     `refused` `{}` (the provider declined), or `error` `{"code": "ai_unavailable"}`. */
+    post: operations['chat']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/v1/auth/google': {
     parameters: {
       query?: never
@@ -989,6 +1009,31 @@ export interface components {
       name_ar: string
       name_fr: string
     }
+    ChatContext: {
+      /**
+       * Format: uuid
+       * @description The Listing the user is looking at ("Ask about this crop").
+       */
+      listing_id?: string | null
+    }
+    ChatMessage: {
+      role: components['schemas']['ChatRole']
+      text: string
+    }
+    ChatRequest: {
+      context?: components['schemas']['ChatContext']
+      /** @description Reply language, `ar` or `fr`; defaults to the user's language. */
+      locale?: string | null
+      /**
+       * Format: uuid
+       * @description A photo the user uploaded (e.g. a sick leaf), attached to the last question.
+       */
+      media_id?: string | null
+      /** @description The conversation so far, oldest first, ending with the user's question. */
+      messages: components['schemas']['ChatMessage'][]
+    }
+    /** @enum {string} */
+    ChatRole: 'user' | 'assistant'
     Commune: {
       /** Format: int32 */
       id: number
@@ -2029,6 +2074,66 @@ export interface operations {
       }
       /** @description Need lat+lng or wilaya_code */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  chat: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChatRequest']
+      }
+    }
+    responses: {
+      /** @description Event stream */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/event-stream': string
+        }
+      }
+      /** @description Invalid conversation */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `ai_quota_exceeded` */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `ai_unavailable` */
+      502: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Problem']
+        }
+      }
+      /** @description `ai_disabled` */
+      503: {
         headers: {
           [name: string]: unknown
         }

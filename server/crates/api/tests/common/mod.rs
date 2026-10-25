@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use adapters::{google::FakeGoogle, sms::FakeSms};
+use adapters::{ai::FakeAi, google::FakeGoogle, sms::FakeSms};
 use api::{AppState, Config, auth::Tokens};
 use axum::{
     Router,
@@ -22,6 +22,8 @@ pub struct TestApp {
     pub state: AppState,
     /// Image variants land here; removed when the test ends.
     pub media_dir: Arc<tempfile::TempDir>,
+    /// Records every AI request.
+    pub ai: FakeAi,
 }
 
 impl TestApp {
@@ -34,6 +36,7 @@ impl TestApp {
         let config = Config::for_tests(String::new());
         let sms = FakeSms::default();
         let media_dir = Arc::new(tempfile::tempdir().unwrap());
+        let ai = FakeAi::default();
         let state = AppState {
             db: db.clone(),
             tokens: Tokens::new(&config.jwt_secret),
@@ -46,6 +49,7 @@ impl TestApp {
             google: Arc::new(FakeGoogle),
             image_slots: Arc::new(tokio::sync::Semaphore::new(2)),
             videos: Default::default(),
+            ai: Some(Arc::new(ai.clone())),
         };
         Self {
             router: api::app(state.clone()),
@@ -53,6 +57,7 @@ impl TestApp {
             sms,
             state,
             media_dir,
+            ai,
         }
     }
 
