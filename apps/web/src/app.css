@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import '@mfb/ui/theme.css';
+@source '../../../packages/ui/src';
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: var(--color-soil-950);
+    --color-surface: var(--color-soil-900);
+    --color-surface-sunken: oklch(0.13 0.008 55);
+    --color-text: var(--color-soil-50);
+    --color-text-muted: var(--color-soil-400);
+    --color-border: var(--color-soil-800);
+    --color-primary: var(--color-leaf-400);
+    --color-primary-soft: var(--color-leaf-950);
+    --color-on-primary: var(--color-leaf-950);
+    --color-on-primary-soft: var(--color-leaf-200);
+  }
+}
+
+/* Scroll-driven reveal where supported; static elsewhere. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

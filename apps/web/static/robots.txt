@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /l/
+Sitemap: https://mantoudjbladi.dz/sitemap.xml
