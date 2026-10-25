@@ -1,0 +1,5 @@
+extends:
+  - recommended
+rules:
+  # Public list endpoints have no client errors to document.
+  operation-4xx-response: off

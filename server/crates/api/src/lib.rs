@@ -1,0 +1,97 @@
+//! HTTP API: router, middleware, OpenAPI.
+
+pub mod config;
+pub mod error;
+pub mod extract;
+pub mod openapi;
+pub mod routes;
+pub mod state;
+
+use std::time::Duration;
+
+use axum::{Router, http::HeaderName};
+use tower_http::{
+    compression::CompressionLayer,
+    cors::{AllowOrigin, CorsLayer},
+    limit::RequestBodyLimitLayer,
+    request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer},
+    timeout::TimeoutLayer,
+    trace::TraceLayer,
+};
+
+pub use config::{AppEnv, Config};
+pub use state::AppState;
+
+const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
+
+/// Builds the full application router with all middleware.
+pub fn app(state: AppState) -> Router {
+    let (router, api) = openapi::router().split_for_parts();
+    let api_json = api.clone();
+
+    let mut router = router
+        .route(
+            "/openapi.json",
+            axum::routing::get(move || async move { axum::Json(api_json) }),
+        )
+        .merge(routes::health::router());
+
+    if state.config.env == AppEnv::Dev {
+        use utoipa_scalar::Servable;
+        router = router.merge(utoipa_scalar::Scalar::with_url("/docs", api));
+    }
+
+    let rate_limited = state.config.env != AppEnv::Test;
+    let cors = cors_layer(&state.config);
+
+    let router = router
+        .with_state(state)
+        .layer(RequestBodyLimitLayer::new(1024 * 1024))
+        .layer(TimeoutLayer::with_status_code(
+            http::StatusCode::REQUEST_TIMEOUT,
+            Duration::from_secs(15),
+        ))
+        .layer(CompressionLayer::new());
+
+    let router = if rate_limited {
+        router.layer(routes::rate_limit::global())
+    } else {
+        router
+    };
+
+    router
+        .layer(cors)
+        .layer(PropagateRequestIdLayer::new(REQUEST_ID))
+        .layer(TraceLayer::new_for_http().make_span_with(|req: &http::Request<_>| {
+            let id = req
+                .headers()
+                .get(&REQUEST_ID)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or("-");
+            tracing::info_span!("http", method = %req.method(), uri = %req.uri(), request_id = %id)
+        }))
+        .layer(SetRequestIdLayer::new(REQUEST_ID, MakeRequestUuid))
+}
+
+fn cors_layer(config: &Config) -> CorsLayer {
+    let origins: Vec<http::HeaderValue> = config
+        .cors_origins
+        .iter()
+        .filter_map(|o| o.parse().ok())
+        .collect();
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_methods([
+            http::Method::GET,
+            http::Method::POST,
+            http::Method::PATCH,
+            http::Method::DELETE,
+        ])
+        .allow_headers([
+            http::header::AUTHORIZATION,
+            http::header::CONTENT_TYPE,
+            http::header::ACCEPT_LANGUAGE,
+            http::header::IF_MATCH,
+        ])
+        .max_age(Duration::from_secs(3600))
+}

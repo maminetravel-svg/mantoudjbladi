@@ -1,0 +1,19 @@
+{
+  "name": "@mfb/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "gen": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "test": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.13.4"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.4.4",
+    "typescript": "5.7.2"
+  }
+}

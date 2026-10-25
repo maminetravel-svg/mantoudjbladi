@@ -31,3 +31,9 @@ seed:
 db-reset: db-up
     docker compose -f infra/docker-compose.dev.yml exec -T postgres psql -q -U mfb -d postgres -c "DROP DATABASE IF EXISTS mfb WITH (FORCE)" -c "CREATE DATABASE mfb"
     just seed
+
+# regenerate openapi.json and the typed TS client
+gen-api:
+    cd server && cargo run -q -p api -- --print-openapi > ../packages/api-client/openapi.json
+    bun run --filter @mfb/api-client gen
+    bunx prettier --write packages/api-client

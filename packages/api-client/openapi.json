@@ -1,0 +1,173 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mantoudj Bladi API",
+    "description": "",
+    "license": {
+      "name": "Proprietary",
+      "identifier": "LicenseRef-Proprietary"
+    },
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/v1/geo/wilayas": {
+      "get": {
+        "tags": ["geo"],
+        "summary": "List all wilayas.",
+        "operationId": "list_wilayas",
+        "responses": {
+          "200": {
+            "description": "All wilayas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Wilaya"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
+    "/v1/geo/wilayas/{code}/communes": {
+      "get": {
+        "tags": ["geo"],
+        "summary": "List the communes of a wilaya.",
+        "operationId": "list_communes",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "description": "Wilaya code, 1..=58",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Communes of the wilaya",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Commune"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown wilaya",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid wilaya code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Commune": {
+        "type": "object",
+        "required": ["id", "name_ar", "name_fr"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "name_fr": {
+            "type": "string"
+          }
+        }
+      },
+      "FieldError": {
+        "type": "object",
+        "required": ["field", "code"],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["code", "title", "status"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable machine-readable error code, e.g. `validation_failed`."
+          },
+          "detail": {
+            "type": ["string", "null"]
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "description": "Per-field validation messages (field name → i18n code)."
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Wilaya": {
+        "type": "object",
+        "required": ["code", "name_ar", "name_fr"],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "name_fr": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
