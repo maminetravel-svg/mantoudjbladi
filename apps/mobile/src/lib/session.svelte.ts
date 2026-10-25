@@ -52,6 +52,16 @@ class Session {
     await kv.set('tokens', t)
   }
 
+  /** Pulls the server's view of the user (role, admin, prefs may change there). */
+  async refresh(fetchMe: () => Promise<Me>) {
+    if (!this.tokens) return
+    try {
+      await this.setUser(await fetchMe())
+    } catch {
+      /* offline: keep the cached user */
+    }
+  }
+
   async clear() {
     this.tokens = null
     this.user = null

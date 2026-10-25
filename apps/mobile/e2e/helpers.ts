@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 
@@ -47,4 +48,23 @@ export async function onboard(
   await page.getByRole('option', { name: /Blida/ }).first().click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page).toHaveURL('/')
+}
+
+/** Runs SQL in the dev database container (test setup only, e.g. granting admin). */
+export function sql(query: string) {
+  execFileSync('docker', [
+    'compose',
+    '-f',
+    '../../infra/docker-compose.dev.yml',
+    'exec',
+    '-T',
+    'postgres',
+    'psql',
+    '-U',
+    'mfb',
+    '-d',
+    'mfb',
+    '-c',
+    query,
+  ])
 }

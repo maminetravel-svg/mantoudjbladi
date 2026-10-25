@@ -28,7 +28,8 @@ const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 /// Builds the full application router with all middleware.
 pub fn app(state: AppState) -> Router {
-    let rate_limited = state.config.env != AppEnv::Test;
+    // Rate limits are a production concern (plan 00 §10); dev and tests run unthrottled.
+    let rate_limited = matches!(state.config.env, AppEnv::Staging | AppEnv::Prod);
     let (router, api) = openapi::router(rate_limited).split_for_parts();
     let api_json = api.clone();
 
@@ -102,5 +103,7 @@ fn cors_layer(config: &Config) -> CorsLayer {
             http::header::ACCEPT_LANGUAGE,
             http::header::IF_MATCH,
         ])
+        // Offline edits send the ETag back as If-Match.
+        .expose_headers([http::header::ETAG])
         .max_age(Duration::from_secs(3600))
 }

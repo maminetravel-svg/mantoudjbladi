@@ -6,6 +6,8 @@
   import { queryClient } from '#lib/query'
   import { prefs } from '#lib/prefs.svelte'
   import { initBackButton } from '#lib/back'
+  import { sync } from '#lib/sync/engine.svelte'
+  import { persist } from '#lib/sync/cache'
   import { onMount } from 'svelte'
 
   let { children } = $props()
@@ -15,7 +17,11 @@
     const onScheme = () => prefs.apply()
     mq.addEventListener('change', onScheme)
     const stopBack = initBackButton()
+    const stopSync = sync.start()
+    const stopPersist = persist(queryClient)
     return () => {
+      stopSync()
+      stopPersist()
       mq.removeEventListener('change', onScheme)
       stopBack()
     }

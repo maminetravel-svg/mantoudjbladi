@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">منتوج بلادي</string>
     <string name="main_activity_title">منتوج بلادي</string>
+    <string name="channel_requests">الطلبات</string>
+    <string name="channel_moderation">مراجعة الإعلانات</string>
+    <string name="channel_general">عام</string>
 </resources>

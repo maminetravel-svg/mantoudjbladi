@@ -9,6 +9,8 @@
   import { requestTypeLabel } from '#lib/labels'
   import { ago } from '#lib/format'
   import QueryState from './QueryState.svelte'
+  import { askPushOnce } from '#lib/push'
+  import { sync } from '#lib/sync/engine.svelte'
   import ListingTile from './ListingTile.svelte'
   import Section from './Section.svelte'
 
@@ -31,6 +33,7 @@
       ),
     onSuccess: () => {
       haptic()
+      void askPushOnce()
       qc.invalidateQueries({ queryKey: keys.mandates })
       qc.invalidateQueries({ queryKey: keys.myFarmers })
     },
@@ -143,8 +146,10 @@
   <QueryState query={listings}>
     {#snippet children(d)}
       {@const items = d.items.filter((l) => l.status === status)}
-      {#if items.length}
+      {@const drafts = status === 'pending' ? sync.drafts : []}
+      {#if items.length || drafts.length}
         <div class="grid grid-cols-2 gap-3 px-4">
+          {#each drafts as l (l.id)}<ListingTile listing={l} offline />{/each}
           {#each items as l (l.id)}<ListingTile listing={l} />{/each}
         </div>
       {:else}

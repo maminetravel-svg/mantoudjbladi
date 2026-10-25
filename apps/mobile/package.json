@@ -55,6 +55,7 @@
     "@tauri-apps/plugin-store": "^2.5.0",
     "maplibre-gl": "^6.16.0",
     "openapi-fetch": "0.13.4",
-    "pmtiles": "^4.5.0"
+    "pmtiles": "^4.5.0",
+    "tauri-plugin-mobile-push-api": "0.1.4"
   }
 }

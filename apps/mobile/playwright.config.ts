@@ -14,6 +14,7 @@ export default defineConfig({
     ...devices['Pixel 7'],
     locale: 'fr-FR',
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
   webServer: {
     command: 'bun run dev',

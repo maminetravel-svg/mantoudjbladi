@@ -4,5 +4,5 @@
   "description": "Device features available on Android/iOS only",
   "platforms": ["android", "iOS"],
   "windows": ["main"],
-  "permissions": ["geolocation:default", "haptics:default"]
+  "permissions": ["geolocation:default", "haptics:default", "mobile-push:default"]
 }

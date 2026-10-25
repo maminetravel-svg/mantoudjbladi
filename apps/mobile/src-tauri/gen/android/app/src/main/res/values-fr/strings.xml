@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">Mantoudj Bladi</string>
     <string name="main_activity_title">Mantoudj Bladi</string>
+    <string name="channel_requests">Demandes</string>
+    <string name="channel_moderation">Modération des annonces</string>
+    <string name="channel_general">Général</string>
 </resources>

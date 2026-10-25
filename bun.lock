@@ -31,6 +31,7 @@
         "maplibre-gl": "^6.16.0",
         "openapi-fetch": "0.13.4",
         "pmtiles": "^4.5.0",
+        "tauri-plugin-mobile-push-api": "0.1.4",
       },
       "devDependencies": {
         "@inlang/paraglide-js": "^2.18.2",
@@ -590,6 +591,8 @@
     "tailwindcss": ["tailwindcss@4.3.3", "", {}, "sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ=="],
 
     "tapable": ["tapable@2.3.3", "", {}, "sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A=="],
+
+    "tauri-plugin-mobile-push-api": ["tauri-plugin-mobile-push-api@0.1.4", "", { "peerDependencies": { "@tauri-apps/api": ">=2.0.0" } }, "sha512-AJayYS3iAQ8zoXdTebs1Ml91H+mDBA3wexWjfoEx8oa4EsE6AiODvVZHzQZ7l0QeXTvYcxyCF3txI7XJjI8IBw=="],
 
     "tinybench": ["tinybench@2.9.0", "", {}, "sha512-0+DUvqWMValLmha6lr4kD8iAMK1HzV0/aKnCtWb9v9641TnP/MFb7Pc2bxoxQjTXAErryXVgUOfv2YqNllqGeg=="],
 
