@@ -1,0 +1,60 @@
+{
+  "name": "@mfb/mobile",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "bun run i18n && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "lint": "bun run check",
+    "test": "vitest --run",
+    "test:e2e": "playwright test",
+    "tauri": "tauri",
+    "i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy localStorage preferredLanguage baseLocale",
+    "size": "bun scripts/shell-size.ts"
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "^2.18.2",
+    "@playwright/test": "^1.60.0",
+    "@sveltejs/adapter-static": "^4.0.0",
+    "@sveltejs/kit": "^3.0.0",
+    "@sveltejs/vite-plugin-svelte": "^7.2.0",
+    "@tailwindcss/vite": "^4.3.0",
+    "@tauri-apps/cli": "^2.12.4",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.5",
+    "prettier-plugin-tailwindcss": "^0.8.0",
+    "svelte": "^5.57.1",
+    "svelte-check": "^4.6.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0",
+    "vitest": "^4.1.8"
+  },
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
+  },
+  "dependencies": {
+    "@lucide/svelte": "^1.61.0",
+    "@mfb/api-client": "workspace:*",
+    "@mfb/i18n": "workspace:*",
+    "@mfb/ui": "workspace:*",
+    "@protomaps/basemaps": "5.7.2",
+    "@tanstack/svelte-query": "^6.3.5",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-deep-link": "^2.6.2",
+    "@tauri-apps/plugin-geolocation": "^2.5.0",
+    "@tauri-apps/plugin-haptics": "^2.4.2",
+    "@tauri-apps/plugin-opener": "^2.7.2",
+    "@tauri-apps/plugin-os": "^2.4.0",
+    "@tauri-apps/plugin-sql": "^2.6.0",
+    "@tauri-apps/plugin-store": "^2.5.0",
+    "maplibre-gl": "^6.16.0",
+    "openapi-fetch": "0.13.4",
+    "pmtiles": "^4.5.0"
+  }
+}

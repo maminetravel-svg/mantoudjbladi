@@ -1,0 +1,31 @@
+{
+  "name": "@mfb/ui",
+  "private": true,
+  "type": "module",
+  "svelte": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts"
+    },
+    "./theme.css": "./theme.css",
+    "./fonts/*": "./fonts/*",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "test": "bun scripts/contrast.ts",
+    "lint": "bun scripts/contrast.ts"
+  },
+  "peerDependencies": {
+    "svelte": "^5.57.0"
+  },
+  "devDependencies": {
+    "culori": "4.0.2",
+    "@types/culori": "4.0.1"
+  },
+  "dependencies": {
+    "@lucide/svelte": "1.61.0",
+    "blurhash": "2.0.5",
+    "@tauri-apps/plugin-haptics": "2.4.2"
+  }
+}

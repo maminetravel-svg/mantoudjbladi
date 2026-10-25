@@ -5,3 +5,10 @@ server/
 pnpm-lock.yaml
 *.md
 bun.lock
+apps/*/build/
+apps/*/.svelte-kit/
+apps/*/src/lib/paraglide/
+apps/*/src-tauri/
+apps/*/test-results/
+apps/*/playwright-report/
+packages/api-client/src/schema.d.ts

@@ -1,0 +1,12 @@
+{
+  "name": "@mfb/i18n",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./messages/*": "./messages/*"
+  },
+  "scripts": {
+    "test": "bun scripts/check.ts",
+    "lint": "bun scripts/check.ts"
+  }
+}

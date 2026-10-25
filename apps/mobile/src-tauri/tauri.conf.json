@@ -1,0 +1,54 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Mantoudj Bladi",
+  "mainBinaryName": "mantoudj-bladi",
+  "version": "../package.json",
+  "identifier": "dz.mantoudj.fellahbladi",
+  "build": {
+    "frontendDist": "../build",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "bun run dev",
+    "beforeBuildCommand": "bun run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "منتوج بلادي",
+        "width": 420,
+        "height": 860,
+        "backgroundColor": "#1b4332"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: https: http://localhost:8080",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost https: http://localhost:8080",
+        "frame-src": "https://www.youtube-nocookie.com",
+        "worker-src": "'self' blob:"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "mobile": [{ "host": "mantoudjbladi.dz", "pathPrefix": ["/l/"] }]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}

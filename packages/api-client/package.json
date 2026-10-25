@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.d.ts"
   },
   "scripts": {
     "gen": "openapi-typescript openapi.json -o src/schema.d.ts",
-    "test": "tsc --noEmit"
+    "test": "tsc --noEmit",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "openapi-fetch": "0.13.4"
