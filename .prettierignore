@@ -1,0 +1,6 @@
+legacy/
+plan/
+docs/
+server/
+pnpm-lock.yaml
+*.md
