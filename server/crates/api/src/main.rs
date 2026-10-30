@@ -8,6 +8,17 @@ async fn main() -> anyhow::Result<()> {
         println!("{}", api::openapi::spec_json());
         return Ok(());
     }
+    if std::env::args().any(|a| a == "--healthcheck") {
+        // Docker healthcheck for the distroless image (no shell or curl there).
+        let port = std::env::var("BIND_ADDR")
+            .ok()
+            .and_then(|a| a.rsplit(':').next().map(str::to_owned))
+            .unwrap_or_else(|| "8080".into());
+        let ok = reqwest::get(format!("http://127.0.0.1:{port}/readyz"))
+            .await
+            .is_ok_and(|r| r.status().is_success());
+        std::process::exit(if ok { 0 } else { 1 });
+    }
 
     let config = Config::from_env()?;
     init_tracing(config.env);

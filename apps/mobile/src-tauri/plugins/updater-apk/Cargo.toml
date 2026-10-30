@@ -1,0 +1,13 @@
+[package]
+name = "tauri-plugin-updater-apk"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Downloads a signed APK, checks its SHA-256 and opens the Android installer (sideloaded builds only)."
+links = "tauri-plugin-updater-apk"
+
+[dependencies]
+tauri = "2.12.5"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

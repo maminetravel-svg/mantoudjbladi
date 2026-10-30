@@ -133,6 +133,7 @@
   "error_rate_limited": "Trop de tentatives, patientez",
   "error_refresh_invalid": "Session expirée, reconnectez-vous",
   "error_refresh_reused": "Session expirée, reconnectez-vous",
+  "error_registrations_closed": "Les inscriptions sont temporairement fermées",
   "error_request_already_pending": "Vous avez déjà une demande en attente",
   "error_request_invalid_transition": "Action impossible pour le moment",
   "error_request_not_completed": "Avis possible une fois la demande terminée",

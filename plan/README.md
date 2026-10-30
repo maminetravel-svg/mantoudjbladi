@@ -2,7 +2,7 @@
 
 This folder is the complete, step-by-step plan to rebuild Mantoudj Bladi as a fast, beautiful
 Tauri v2 mobile app (Android first, iOS later) with a Rust backend and a marketing website.
-**Nothing here has been executed.** Each phase is a self-contained file you can hand to an AI coding agent.
+Phases 01–15 are implemented (see **Status** below). Each phase is a self-contained file you can hand to an AI coding agent.
 
 ## How to use this plan with an AI agent
 
@@ -40,3 +40,25 @@ See `/docs/adr/`. Summary: no existing users → clean rebuild; REST + OpenAPI (
 PostgreSQL + PostGIS; Svelte 5 + SvelteKit static + Tailwind v4; Arabic RTL default + French;
 images on VPS now, R2+CDN later; videos are YouTube links; phone OTP primary + Google optional;
 MapLibre + Protomaps; offline Agent editing; FCM push; no chat, no payments in v1.
+
+## Status (2026-10-25)
+
+| Phase | State | Notes |
+|---|---|---|
+| 01–07 | Done | Backend, auth, domain API, media, AI |
+| 05e | Done | Added: `GET /geo/locate`, `GET /app/version`, `GET /app/apk/latest`, `POST /admin/releases` (super-admin or `RELEASE_UPLOAD_TOKEN`), `GET /stats/public`, FCM dispatcher, `notification_prefs`, `app_config` kill switches |
+| 08 | Done | SvelteKit **3** (`#lib` alias, adapter in `vite.config.ts`), Tauri 2.12, app id `dz.mantoudj.fellahbladi` (kept from legacy so Firebase/Google sign-in keep working) |
+| 09 | Done | 30 components, contrast script, `/dev/ui` + 4 committed screenshots |
+| 10 | Done | All role screens; Playwright plan-10 flow passes. Google sign-in button not shown yet (needs a native plugin) |
+| 11 | Done | MapLibre 6 shapes Arabic natively — no RTL plugin. Tiles via `PUBLIC_TILES_URL`; offline wilaya extracts still v1.1 |
+| 12 | Done | SQLite outbox + id map + read cache; browser fallback for tests. Background sync (WorkManager) still v1.1 |
+| 13 | Done | `tauri-plugin-mobile-push` 0.1.4 + Android channels |
+| 14 | Done | Zero-JS prerendered site, share page `/l/{id}`, assetlinks |
+| 15 | Done | Dockerfile, prod compose, Caddyfile, restic backups, CI + release workflows, in-repo `updater-apk` plugin |
+| 16–17 | Not started | iOS, backlog |
+
+### Still needs a human
+- Release keystore + GitHub secrets (`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `DEPLOY_SSH_KEY`, `RELEASE_UPLOAD_TOKEN`, `GOOGLE_SERVICES_JSON_B64`) and vars (`PUBLIC_API_URL`, `PUBLIC_TILES_URL`, `DEPLOY_HOST`, `APP_CERT_SHA256`, …).
+- Domain (code assumes `mantoudjbladi.dz`), DNS, VPS provisioning (`infra/README.md`), SMS gateway, Firebase service account.
+- On-device acceptance: cold start timing, 60 fps map, airplane-mode sync, push within 5 s, `adb shell pm verify-app-links`, restore drill.
+- Real photos for the website hero (current mockup is a dev screenshot).

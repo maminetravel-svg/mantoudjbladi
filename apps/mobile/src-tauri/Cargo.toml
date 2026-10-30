@@ -27,6 +27,7 @@ tauri-plugin-deep-link = "2"
 tauri-plugin-geolocation = "2"
 tauri-plugin-haptics = "2"
 tauri-plugin-mobile-push = "0.1.4"
+tauri-plugin-updater-apk = { path = "plugins/updater-apk" }
 
 [profile.release]
 codegen-units = 1

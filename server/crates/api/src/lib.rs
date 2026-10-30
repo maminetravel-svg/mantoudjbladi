@@ -5,6 +5,7 @@ pub mod config;
 pub mod error;
 pub mod extract;
 pub mod facts;
+pub mod flags;
 pub mod notify;
 pub mod openapi;
 pub mod push;

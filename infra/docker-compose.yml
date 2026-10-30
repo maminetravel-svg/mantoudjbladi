@@ -1,0 +1,86 @@
+# Production / staging stack (plan 15.1). One VPS: Caddy → api → Postgres+PostGIS.
+# Run: docker compose --env-file .env.prod -p mfb up -d
+# Staging: same file, `-p mfb-staging --env-file .env.staging` (own DB volume and subdomain).
+name: ${COMPOSE_PROJECT_NAME:-mfb}
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${SITE_DIR:-./site}:/srv/site:ro
+      - media:/srv/media:ro
+      - ${TILES_DIR:-./tiles}:/srv/tiles:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api: { condition: service_healthy }
+
+  api:
+    image: ${API_IMAGE:-ghcr.io/OWNER/mantoudj-bladi-api:latest}
+    restart: unless-stopped
+    env_file: ${API_ENV_FILE:-.env.api}
+    environment:
+      DATABASE_URL: postgres://mfb:${POSTGRES_PASSWORD}@postgres:5432/mfb
+      MEDIA_ROOT: /var/media
+    volumes:
+      - media:/var/media
+      - ${FCM_SERVICE_ACCOUNT_HOST_FILE:-./secrets/fcm.json}:/run/secrets/fcm.json:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      # distroless has no shell/curl: the binary checks itself.
+      test: ['CMD', '/usr/local/bin/api', '--healthcheck']
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+    mem_limit: ${API_MEM_LIMIT:-1g}
+
+  postgres:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mfb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mfb
+    # Tuned for a 4 GB VPS; adjust with the host's RAM.
+    command: >
+      postgres -c shared_buffers=${PG_SHARED_BUFFERS:-1GB} -c effective_cache_size=${PG_EFFECTIVE_CACHE:-3GB}
+      -c work_mem=16MB -c maintenance_work_mem=256MB -c max_connections=60
+      -c wal_compression=on -c log_min_duration_statement=500
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mfb']
+      interval: 5s
+      retries: 30
+
+  backup:
+    build: ./backup
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: mfb
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: mfb
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${BACKUP_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_SECRET}
+      BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-2}
+    volumes:
+      - media:/srv/media:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

@@ -17,7 +17,8 @@ pub fn run() {
     let builder = builder
         .plugin(tauri_plugin_geolocation::init())
         .plugin(tauri_plugin_haptics::init())
-        .plugin(tauri_plugin_mobile_push::init());
+        .plugin(tauri_plugin_mobile_push::init())
+        .plugin(tauri_plugin_updater_apk::init());
 
     builder
         .run(tauri::generate_context!())

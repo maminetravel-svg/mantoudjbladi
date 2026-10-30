@@ -179,3 +179,66 @@ async fn public_stats_are_open(db: PgPool) {
     assert_eq!(body["approved_listings"], 0);
     assert!(body["listings_by_wilaya"].is_object());
 }
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn kill_switches_pause_signups_and_ai(db: PgPool) {
+    seed_geo(&db).await;
+    let app = TestApp::new(db);
+    let existing = app.onboarded("0550000001", "buyer").await;
+    sqlx::query("INSERT INTO app_config (key, value) VALUES ('registrations_enabled', 'false'), ('ai_enabled', 'false')")
+        .execute(&app.db)
+        .await
+        .unwrap();
+    app.state.flags.reset();
+
+    // New phone: refused at verify.
+    app.post(
+        "/v1/auth/otp/request",
+        serde_json::json!({ "phone": "0550000002" }),
+    )
+    .await;
+    let code = app.last_code("+213550000002");
+    let res = app
+        .post(
+            "/v1/auth/otp/verify",
+            serde_json::json!({ "phone": "0550000002", "code": code }),
+        )
+        .await;
+    assert_eq!(res.status(), 403);
+    assert_eq!(json(res).await["code"], "registrations_closed");
+    // An existing account still signs in.
+    sqlx::query("INSERT INTO users (id, phone) VALUES ($1, '+213550000003')")
+        .bind(uuid::Uuid::now_v7())
+        .execute(&app.db)
+        .await
+        .unwrap();
+    app.sign_in("0550000003").await;
+
+    let res = app
+        .authed(
+            "POST",
+            "/v1/ai/chat",
+            &existing,
+            Some(serde_json::json!({ "messages": [{ "role": "user", "text": "hi" }] })),
+        )
+        .await;
+    assert_eq!(res.status(), 503);
+    assert_eq!(json(res).await["code"], "ai_disabled");
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn ci_publishes_with_the_release_token(db: PgPool) {
+    let app = TestApp::new(db);
+    let res = app
+        .send(multipart(
+            "test-release-token-test-release-token",
+            &RELEASE,
+            b"PK\x03\x04x",
+        ))
+        .await;
+    assert_eq!(res.status(), 201);
+    let res = app
+        .send(multipart("wrong-token", &RELEASE, b"PK\x03\x04x"))
+        .await;
+    assert_eq!(res.status(), 401);
+}

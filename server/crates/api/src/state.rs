@@ -32,6 +32,7 @@ pub struct AppState {
     /// `None` when the assistant is switched off.
     pub ai: Option<Arc<dyn AiProvider>>,
     pub push: Arc<dyn PushSender>,
+    pub flags: Arc<crate::flags::Flags>,
 }
 
 impl AppState {
@@ -67,6 +68,7 @@ impl AppState {
             videos: Default::default(),
             ai: ai_provider(&config_ai),
             push,
+            flags: Default::default(),
         })
     }
 }

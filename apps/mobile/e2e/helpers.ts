@@ -50,8 +50,13 @@ export async function onboard(
   await expect(page).toHaveURL('/')
 }
 
-/** Runs SQL in the dev database container (test setup only, e.g. granting admin). */
+/** Runs SQL against the test database (setup only, e.g. granting admin). Uses
+ *  $E2E_DATABASE_URL with psql when set (CI), else the local dev compose container. */
 export function sql(query: string) {
+  if (process.env.E2E_DATABASE_URL) {
+    execFileSync('psql', [process.env.E2E_DATABASE_URL, '-c', query])
+    return
+  }
   execFileSync('docker', [
     'compose',
     '-f',

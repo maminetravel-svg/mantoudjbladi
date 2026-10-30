@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  api-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - uses: docker/build-push-action@v6
+        with:
+          context: server
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/mantoudj-bladi-api:${{ github.ref_name }}
+            ghcr.io/${{ github.repository_owner }}/mantoudj-bladi-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: api-image
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Build website against production API
+        working-directory: apps/web
+        env: { PUBLIC_API_URL: '${{ vars.PUBLIC_API_URL }}', APP_CERT_SHA256: '${{ vars.APP_CERT_SHA256 }}' }
+        run: bun run build
+      - name: Deploy
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -m 600 /dev/null ~/.ssh_key && echo "$SSH_KEY" > ~/.ssh_key
+          SSH="ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new deploy@$HOST"
+          rsync -az --delete -e "ssh -i ~/.ssh_key -o StrictHostKeyChecking=accept-new" apps/web/build/ deploy@$HOST:/srv/mfb/site/
+          rsync -az -e "ssh -i ~/.ssh_key" infra/docker-compose.yml infra/Caddyfile deploy@$HOST:/srv/mfb/repo/infra/
+          $SSH "cd /srv/mfb/repo/infra && docker compose --env-file .env.prod pull api && docker compose --env-file .env.prod up -d"
+
+  apk:
+    runs-on: ubuntu-latest
+    needs: deploy
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: 'aarch64-linux-android,armv7-linux-androideabi' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "ndk;28.2.13676358" "build-tools;35.0.0"
+      - run: bun install --frozen-lockfile
+      - name: Version from tag + run number
+        id: v
+        run: |
+          echo "name=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+          echo "code=$((1000 + GITHUB_RUN_NUMBER))" >> $GITHUB_OUTPUT
+      - name: Release keystore (from secrets; never in the repo)
+        working-directory: apps/mobile/src-tauri/gen/android
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > release.jks
+          cat > keystore.properties <<PROPS
+          storeFile=../release.jks
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          PROPS
+          echo "${{ secrets.GOOGLE_SERVICES_JSON_B64 }}" | base64 -d > app/google-services.json || true
+      - name: Build signed APK
+        working-directory: apps/mobile
+        env:
+          NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/28.2.13676358
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+          PUBLIC_TILES_URL: ${{ vars.PUBLIC_TILES_URL }}
+          PUBLIC_GLYPHS_URL: ${{ vars.PUBLIC_GLYPHS_URL }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          PUBLIC_SUPPORT_PHONE: ${{ vars.PUBLIC_SUPPORT_PHONE }}
+          PUBLIC_VERSION_CODE: ${{ steps.v.outputs.code }}
+          PUBLIC_VERSION_NAME: ${{ steps.v.outputs.name }}
+          DISTRIBUTION: sideload
+        run: |
+          jq --arg v "${{ steps.v.outputs.name }}" '.version = $v' package.json > p.tmp && mv p.tmp package.json
+          sed -i "s/\"version\": \"..\/package.json\"/\"version\": \"${{ steps.v.outputs.name }}\"/" src-tauri/tauri.conf.json
+          jq '.bundle.android.versionCode = ${{ steps.v.outputs.code }}' src-tauri/tauri.conf.json > c.tmp && mv c.tmp src-tauri/tauri.conf.json
+          bunx tauri android build --apk --target aarch64 armv7
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)
+          $ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner verify --print-certs "$apk"
+          cp "$apk" mantoudj-bladi-${{ steps.v.outputs.name }}.apk
+          sha256sum mantoudj-bladi-*.apk
+      - name: Publish to the API (in-app updates + website download)
+        working-directory: apps/mobile
+        run: |
+          curl -fsS -X POST "${{ vars.PUBLIC_API_URL }}/v1/admin/releases" \
+            -H "authorization: Bearer ${{ secrets.RELEASE_UPLOAD_TOKEN }}" \
+            -F version_code=${{ steps.v.outputs.code }} -F version_name=${{ steps.v.outputs.name }} \
+            -F min_supported_code=${{ vars.MIN_SUPPORTED_CODE || steps.v.outputs.code }} \
+            -F "notes_ar=$(git tag -l --format='%(contents:body)' $GITHUB_REF_NAME)" \
+            -F "notes_fr=$(git tag -l --format='%(contents:body)' $GITHUB_REF_NAME)" \
+            -F apk=@mantoudj-bladi-${{ steps.v.outputs.name }}.apk
+      - uses: softprops/action-gh-release@v2
+        with: { files: 'apps/mobile/mantoudj-bladi-*.apk' }

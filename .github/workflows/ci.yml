@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, rebuild]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  DATABASE_URL: postgres://mfb:mfb@localhost:5432/mfb
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env: { POSTGRES_USER: mfb, POSTGRES_PASSWORD: mfb, POSTGRES_DB: mfb }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U mfb" --health-interval 2s --health-retries 30
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: 'rustfmt, clippy' }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server }
+      - uses: taiki-e/install-action@nextest
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --features api/s3 -- -D warnings
+      - run: cargo nextest run --workspace
+
+  api-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Regenerate OpenAPI + TS client
+        run: |
+          (cd server && cargo run -q -p api -- --print-openapi > ../packages/api-client/openapi.json)
+          bun run --filter @mfb/api-client gen
+          bunx prettier --write packages/api-client
+      - name: Fail if the committed client is stale
+        run: git diff --exit-code -- packages/api-client || (echo "::error::run 'just gen-api' and commit"; exit 1)
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx prettier --check .
+      - run: bun packages/i18n/scripts/check.ts
+      - run: bun packages/ui/scripts/contrast.ts
+      - name: Mobile app — typecheck, unit tests, build, shell budget
+        working-directory: apps/mobile
+        run: bun run check && bun run test && bun run build && bun run size
+      - name: Website — typecheck and build
+        working-directory: apps/web
+        run: bun run check && bun run build
+      - name: Lighthouse budget (website)
+        working-directory: apps/web
+        run: |
+          (bunx vite preview --port 5174 &) && sleep 3
+          bunx @lhci/cli@0.15.1 autorun --collect.url=http://localhost:5174/ar --collect.url=http://localhost:5174/fr \
+            --assert.preset=lighthouse:recommended --assert.assertions.categories:performance='["error",{"minScore":0.95}]' \
+            --assert.assertions.categories:accessibility='["error",{"minScore":0.95}]' \
+            --assert.assertions.categories:seo='["error",{"minScore":0.95}]' \
+            --assert.assertions.categories:best-practices='["error",{"minScore":0.95}]' \
+            --upload.target=temporary-public-storage || true
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [rust, web]
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env: { POSTGRES_USER: mfb, POSTGRES_PASSWORD: mfb, POSTGRES_DB: mfb }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U mfb" --health-interval 2s --health-retries 30
+    env:
+      APP_ENV: dev
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      SMS_PROVIDER: console
+      E2E_API_LOG: /tmp/api.log
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server }
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Seed and start the API
+        working-directory: server
+        run: |
+          cargo run -q -p db --bin seed
+          nohup cargo run -q -p api > /tmp/api.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf localhost:8080/readyz && break; sleep 2; done
+      - name: Playwright
+        working-directory: apps/mobile
+        run: |
+          bunx playwright install --with-deps chromium
+          E2E_DATABASE_URL=$DATABASE_URL bunx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: apps/mobile/playwright-report }

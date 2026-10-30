@@ -42,6 +42,8 @@ pub struct Config {
     pub youtube_channel_id: Option<String>,
     pub ai: AiConfig,
     pub push: PushProvider,
+    /// Bearer token CI uses to publish APK releases (`POST /admin/releases`).
+    pub release_token: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -192,6 +194,9 @@ impl Config {
                 },
                 other => bail!("PUSH_PROVIDER must be console|fcm, got {other:?}"),
             },
+            release_token: std::env::var("RELEASE_UPLOAD_TOKEN")
+                .ok()
+                .filter(|t| t.len() >= 32),
         })
     }
 
@@ -215,6 +220,7 @@ impl Config {
                 daily_quota: 30,
             },
             push: PushProvider::Console,
+            release_token: Some("test-release-token-test-release-token".into()),
         }
     }
 }

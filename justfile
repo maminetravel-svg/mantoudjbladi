@@ -37,3 +37,31 @@ gen-api:
     cd server && cargo run -q -p api -- --print-openapi > ../packages/api-client/openapi.json
     bun run --filter @mfb/api-client gen
     bunx prettier --write packages/api-client
+
+# run the API (dev, logs to var/api.log for e2e OTP lookup)
+api:
+    mkdir -p var && cd server && cargo run -p api 2>&1 | tee ../var/api.log
+
+# mobile app in the browser at :5173
+mobile:
+    cd apps/mobile && bun run dev
+
+# mobile app on a connected Android device/emulator
+mobile-android:
+    cd apps/mobile && bunx tauri android dev
+
+# debug APK (arm64)
+apk:
+    cd apps/mobile && bunx tauri android build --debug --apk --target aarch64
+
+# website at :5174
+web:
+    cd apps/web && bun run dev
+
+# Playwright e2e against `just api` + the mobile dev server
+e2e:
+    cd apps/mobile && E2E_API_LOG=../../var/api.log bunx playwright test
+
+# API docker image
+docker-api:
+    docker build -t mantoudj-bladi-api server

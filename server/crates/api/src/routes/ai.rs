@@ -269,6 +269,16 @@ async fn chat(
     user: AuthUser,
     ApiJson(body): ApiJson<ChatRequest>,
 ) -> ApiResult<Sse<impl Stream<Item = Result<Event, Infallible>>>> {
+    if !state
+        .flags
+        .enabled(&state.db, crate::flags::AI_ENABLED)
+        .await
+    {
+        return Err(ApiError::Status(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "ai_disabled",
+        ));
+    }
     let provider = state.ai.clone().ok_or(ApiError::Status(
         StatusCode::SERVICE_UNAVAILABLE,
         "ai_disabled",

@@ -2283,10 +2283,12 @@ dependencies = [
  "tauri-plugin-deep-link",
  "tauri-plugin-geolocation",
  "tauri-plugin-haptics",
+ "tauri-plugin-mobile-push",
  "tauri-plugin-opener",
  "tauri-plugin-os",
  "tauri-plugin-sql",
  "tauri-plugin-store",
+ "tauri-plugin-updater-apk",
 ]
 
 [[package]]
@@ -4372,6 +4374,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tauri-plugin-mobile-push"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ab15008b7d1b350e7021d8afe434b17d670cb54e9ff1baa0e4b55392d265aa3"
+dependencies = [
+ "log",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "tauri-plugin-opener"
 version = "2.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4446,6 +4462,14 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "tauri-plugin-updater-apk"
+version = "0.1.0"
+dependencies = [
+ "tauri",
+ "tauri-plugin",
 ]
 
 [[package]]

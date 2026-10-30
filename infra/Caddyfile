@@ -1,0 +1,78 @@
+{
+	email {$ACME_EMAIL}
+}
+
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# Marketing site + APK downloads + App Links.
+{$DOMAIN}, www.{$DOMAIN} {
+	import security
+	encode zstd br gzip
+	@www host www.{$DOMAIN}
+	redir @www https://{$DOMAIN}{uri} permanent
+
+	header Content-Security-Policy "default-src 'self'; img-src 'self' https://i.ytimg.com https://media.{$DOMAIN} data:; connect-src 'self' https://api.{$DOMAIN}; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+
+	# Always the newest signed build (the API knows which one).
+	redir /apk/latest https://api.{$DOMAIN}/v1/app/apk/latest 302
+
+	handle /.well-known/assetlinks.json {
+		header Content-Type application/json
+		root * /srv/site
+		file_server
+	}
+	handle /_app/immutable/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		root * /srv/site
+		file_server
+	}
+	handle {
+		root * /srv/site
+		# Prerendered pages, then the client-rendered share page for /l/{id}.
+		try_files {path} {path}.html {path}/index.html /404.html
+		header Cache-Control "public, max-age=300"
+		file_server
+	}
+}
+
+api.{$DOMAIN} {
+	import security
+	encode zstd br gzip
+	reverse_proxy api:8080 {
+		# Long uploads (photos on 3G, APKs) and AI streaming.
+		transport http {
+			read_timeout 10m
+			write_timeout 10m
+		}
+		flush_interval -1
+	}
+}
+
+# Image variants and APKs are content-addressed / versioned: cache forever.
+media.{$DOMAIN} {
+	import security
+	header Cache-Control "public, max-age=31536000, immutable"
+	header Access-Control-Allow-Origin *
+	root * /srv/media
+	file_server
+}
+
+# Protomaps PMTiles: needs Range requests (file_server supports them) and CORS.
+tiles.{$DOMAIN} {
+	import security
+	header {
+		Access-Control-Allow-Origin *
+		Access-Control-Allow-Headers Range
+		Access-Control-Expose-Headers "Content-Length, Content-Range, ETag"
+		Cache-Control "public, max-age=86400"
+	}
+	root * /srv/tiles
+	file_server
+}

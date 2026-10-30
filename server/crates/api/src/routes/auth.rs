@@ -217,6 +217,25 @@ async fn verify_otp(
         .execute(&mut *tx)
         .await?;
 
+    // New sign-ups can be paused; existing accounts still sign in.
+    if !state
+        .flags
+        .enabled(&state.db, crate::flags::REGISTRATIONS_ENABLED)
+        .await
+    {
+        let exists: bool =
+            sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM users WHERE phone = $1)")
+                .bind(&phone)
+                .fetch_one(&mut *tx)
+                .await?;
+        if !exists {
+            return Err(ApiError::Status(
+                StatusCode::FORBIDDEN,
+                "registrations_closed",
+            ));
+        }
+    }
+
     // Find or create the account; signing in restores a deleted one.
     let user_id: Uuid = sqlx::query_scalar(
         "INSERT INTO users (id, phone) VALUES ($1, $2)

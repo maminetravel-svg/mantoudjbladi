@@ -8,13 +8,10 @@ async fn main() -> anyhow::Result<()> {
     let pool = db::connect(&url).await?;
     db::MIGRATOR.run(&pool).await?;
 
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../seed-data/wilayas-communes.txt"
-    );
-    let communes = std::fs::read_to_string(path).with_context(|| format!("reading {path}"))?;
+    // Embedded so the binary also works inside the Docker image.
+    let communes = include_str!("../../../../seed-data/wilayas-communes.txt");
     let admin_phone = std::env::var("SEED_ADMIN_PHONE").ok();
-    db::seed::run(&pool, &communes, admin_phone.as_deref()).await?;
+    db::seed::run(&pool, communes, admin_phone.as_deref()).await?;
 
     println!("seed complete");
     Ok(())

@@ -143,7 +143,7 @@ struct ReleaseUpload {
     apk: Vec<u8>,
 }
 
-/// Publish a signed APK. Super-admins only (CI uses a super-admin token).
+/// Publish a signed APK. Super-admins, or CI with the `RELEASE_UPLOAD_TOKEN` bearer.
 #[utoipa::path(post, path = "/admin/releases", tag = "admin", security(("bearer" = [])),
     request_body(content = inline(ReleaseUpload), content_type = "multipart/form-data"),
     responses(
@@ -153,10 +153,19 @@ struct ReleaseUpload {
     ))]
 async fn create_release(
     State(state): State<AppState>,
-    user: AuthUser,
+    headers: http::HeaderMap,
+    user: Result<AuthUser, ApiError>,
     mut form: Multipart,
 ) -> ApiResult<(StatusCode, Json<Release>)> {
-    facts::require(&user, &Action::ManageAdmins)?;
+    let bearer = headers
+        .get(http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "));
+    let ci = matches!((bearer, &state.config.release_token), (Some(b), Some(t))
+        if bool::from(subtle::ConstantTimeEq::ct_eq(b.as_bytes(), t.as_bytes())));
+    if !ci {
+        facts::require(&user?, &Action::ManageAdmins)?;
+    }
     let mut fields = std::collections::HashMap::new();
     let mut apk = None;
     while let Some(field) = form

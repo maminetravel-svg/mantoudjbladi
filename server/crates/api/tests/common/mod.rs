@@ -53,6 +53,7 @@ impl TestApp {
             videos: Default::default(),
             ai: Some(Arc::new(ai.clone())),
             push: Arc::new(push.clone()),
+            flags: Default::default(),
         };
         Self {
             router: api::app(state.clone()),

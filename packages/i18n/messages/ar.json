@@ -133,6 +133,7 @@
   "error_rate_limited": "محاولات كثيرة، انتظر قليلا",
   "error_refresh_invalid": "انتهت الجلسة، سجل الدخول مجددا",
   "error_refresh_reused": "انتهت الجلسة، سجل الدخول مجددا",
+  "error_registrations_closed": "التسجيلات الجديدة متوقفة مؤقتا",
   "error_request_already_pending": "لديك طلب قيد الانتظار على هذا الإعلان",
   "error_request_invalid_transition": "لا يمكن تنفيذ هذا الإجراء الآن",
   "error_request_not_completed": "يمكن التقييم بعد اكتمال الطلب",
